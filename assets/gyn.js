@@ -35,11 +35,11 @@
     { d: "2026-12-01", p: "lab",   t: "APH, PPH", where: "بناية طب المجتمع", dr: "د. رشا فاضل" },
     { d: "2026-12-02", p: "preg",  t: "APH, PPH, Pelvic mass, Puerperium", dr: "د. كواكب نجم الدين" },
     { d: "2026-12-03", p: "video", t: "Hypertension in pregnancy & eclampsia, D.M in pregnancy", dr: "د. اخلاص جبار" },
-    { d: "2026-12-06", p: "lab",   t: "Hypertension in pregnancy & eclampsia, D.M in pregnancy", where: "بناية طب المجتمع" },
-    { d: "2026-12-07", p: "gyn",   t: "Hypertension in pregnancy & eclampsia, D.M in pregnancy" },
-    { d: "2026-12-08", special: "Genetics session", note: "لكل المجموعات" },
-    { d: "2026-12-09", p: "cons",  t: "Pelvic mass, Puerperium" },
-    { d: "2026-12-10", p: "lab",   t: "Pelvic mass, Puerperium", where: "بناية طب المجتمع" },
+    { d: "2026-12-06", p: "lab",   t: "Hypertension in pregnancy & eclampsia, D.M in pregnancy", where: "بناية طب المجتمع", dr: "د. يسرى نعمان" },
+    { d: "2026-12-07", p: "gyn",   t: "Hypertension in pregnancy & eclampsia, D.M in pregnancy", dr: "د. هالة سعدي" },
+    { d: "2026-12-08", special: "Genetics session", note: "لكل المجموعات", dr: "د. بسام موسى" },
+    { d: "2026-12-09", p: "cons",  t: "Pelvic mass, Puerperium", dr: ["د. فرح عبد الحسين", "د. رغد نبيل", "د. نجاح شاكر", "د. نغم ابراهيم", "د. هالة سعدي", "د. لميس عبد علي", "د. دينا فائز"] },
+    { d: "2026-12-10", off: "عطلة رسمية", note: "ماكو دوام" },
     { d: "2026-12-13", end: "2026-12-17", exam: true }
   ];
 
@@ -70,6 +70,7 @@
 
   function placeHtml(x) {
     if (x.exam) return '<span class="tag exam">أسبوع الامتحانات</span>';
+    if (x.off) return '<span class="tag off">' + esc(x.off) + "</span>" + (x.note ? '<span class="note">' + esc(x.note) + "</span>" : "");
     if (x.special) return '<span class="tag special">' + esc(x.special) + "</span>" + (x.note ? '<span class="note">' + esc(x.note) + "</span>" : "");
     var p = P[x.p];
     var note = x.where || p.note; // where: مكان خاص بهذا اليوم بدل المكان المعتاد
@@ -89,7 +90,7 @@
   function render() {
     var t = cutoff(), now = today();
     var nextIdx = -1;
-    for (var i = 0; i < DAYS.length; i++) { if (lastDay(DAYS[i]) >= t) { nextIdx = i; break; } }
+    for (var i = 0; i < DAYS.length; i++) { if (!DAYS[i].off && lastDay(DAYS[i]) >= t) { nextIdx = i; break; } }
 
     var next = document.getElementById("next");
     if (nextIdx === -1) {
@@ -120,7 +121,7 @@
       var sunday = new Date(dt); sunday.setDate(dt.getDate() - dt.getDay());
       var wk = sunday.getTime();
       if (wk !== lastWeek) { weeks.push({ n: weeks.length + 1, exam: !!x.exam, items: [] }); lastWeek = wk; }
-      var cls = "row dot-" + (x.exam ? "exam" : x.special ? "special" : P[x.p].cls);
+      var cls = "row dot-" + (x.exam ? "exam" : x.special ? "special" : x.off ? "off" : P[x.p].cls);
       if (lastDay(x) < t) cls += " past";
       if (i === nextIdx) cls += " current";
       weeks[weeks.length - 1].items.push(
@@ -149,10 +150,10 @@
   // ملخص للصفحة الرئيسية
   function summary() {
     var t = cutoff(), now = today();
-    var sessions = DAYS.filter(function (x) { return !x.exam; });
+    var sessions = DAYS.filter(function (x) { return !x.exam && !x.off; });
     var done = sessions.filter(function (x) { return lastDay(x) < t; }).length;
     var nx = null;
-    for (var i = 0; i < DAYS.length; i++) { if (lastDay(DAYS[i]) >= t) { nx = DAYS[i]; break; } }
+    for (var i = 0; i < DAYS.length; i++) { if (!DAYS[i].off && lastDay(DAYS[i]) >= t) { nx = DAYS[i]; break; } }
     var info = null;
     if (nx) {
       var start = parse(nx.d);
@@ -175,7 +176,7 @@
     var from = isoOf(today());
     return DAYS.filter(function (x) { return x.d >= from && (x.p || x.special); }).map(function (x) {
       var dt = parse(x.d), lines = ["تبليغ سشن باچر", "", WEEKDAYS[dt.getDay()] + " " + fmt(dt)];
-      if (x.special) { lines.push(x.special); if (x.note) lines.push(x.note); lines.push("الساعة " + TIME); }
+      if (x.special) { lines.push(x.special); if (x.note) lines.push(x.note); lines.push("الساعة " + TIME); if (x.dr) lines.push(drText(x)); }
       else {
         var pl = P[x.p];
         lines.push(pl.name, x.where || pl.note, "الساعة " + TIME);
