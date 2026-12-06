@@ -1044,9 +1044,25 @@
     if (h === "rot-gyn") { show("rot-gyn"); openRotGyn(); return; }
     if (h === "consult") { show("consult"); openConsult(); return; }
     if (h === "gyn") { show("gyn"); window.A9_renderGyn(); }
-    else if (h === "admin" && state.me.is_admin) { show("admin"); loadAdmin(); openGpAdmin(); openTgAdmin(); if (window.A9D) window.A9D.admin(); if (window.A9K) window.A9K.admin(); if (window.A9H) window.A9H.admin(); }
+    else if (h === "admin" && state.me.is_admin) { show("admin"); loadAdmin(); openGpAdmin(); openTgAdmin(); if (window.A9D) window.A9D.admin(); if (window.A9K) window.A9K.admin(); if (window.A9H) window.A9H.admin(); openXmasAdmin(); }
     else if (h === "me") { show("me"); renderMe(); renderNotifRow(); $("install-row").hidden = isStandalone(); }
     else { show("home"); renderHome(); pollUnread(); }
+  }
+
+  // ---------- زينة الكرسمس (الإدارة) ----------
+  function openXmasAdmin() {
+    rpc("a9_xmas", {}).then(function (c) {
+      $("xm-on").checked = !!c.enabled; $("xm-snow").checked = !!c.snow; $("xm-end").value = c.end || "2027-01-01";
+    }).catch(function () {});
+  }
+  function saveXmas() {
+    var end = $("xm-end").value.trim(), msg = $("xm-msg");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(end)) { msg.hidden = false; msg.textContent = "اكتب التاريخ بهالشكل: 2027-01-01"; return; }
+    var on = $("xm-on").checked, snow = $("xm-snow").checked;
+    rpc("a9_admin_xmas_set", { p_token: getToken(), p_on: on, p_snow: snow, p_end: end }).then(function (r) {
+      msg.hidden = false; msg.textContent = r && r.ok ? "انحفظ" : "ما انحفظ، تأكد من التاريخ.";
+      if (r && r.ok && window.A9_XMAS) rpc("a9_xmas", {}).then(function (c) { window.A9_XMAS_END_DATE = c.end; window.A9_XMAS.remove(); window.A9_XMAS.apply(c); });
+    }).catch(function () { msg.hidden = false; msg.textContent = "صار خطأ بالاتصال."; });
   }
 
   // ---------- group photos (gallery) ----------
@@ -2154,6 +2170,7 @@
       });
     });
   })();
+  $("xm-save").addEventListener("click", saveXmas);
   $("admin-list").addEventListener("click", function (e) {
     var b = e.target.closest("[data-reset]"); if (b) resetPin(Number(b.dataset.reset), b.dataset.name);
     var l = e.target.closest("[data-devlog]"); if (l) toggleDevLog(Number(l.dataset.devlog));
