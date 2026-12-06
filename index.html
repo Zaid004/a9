@@ -594,6 +594,18 @@
     </div>
     </details>
 
+    <details class="card adm-sec xmas-admin" data-adm="xmas-admin">
+      <summary class="adm-head"><h2 class="card-title">زينة الكرسمس</h2><svg class="adm-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="adm-body">
+        <p class="note">أضواء صغيرة فوق الشاشة، وثلج خفيف يذوب بعد ثواني. تختفي تلقائياً بتاريخ الانتهاء (منتصف الليل بتوقيت بغداد).</p>
+        <label class="xm-row"><input type="checkbox" id="xm-on" /> تشغيل الزينة</label>
+        <label class="xm-row"><input type="checkbox" id="xm-snow" /> الثلج</label>
+        <label class="xm-row">تاريخ الانتهاء <input type="text" id="xm-end" class="input small" inputmode="numeric" placeholder="2027-01-01" maxlength="10" dir="ltr" /></label>
+        <button type="button" class="btn" id="xm-save">حفظ</button>
+        <p id="xm-msg" class="note center-text" hidden></p>
+      </div>
+    </details>
+
     <details class="card adm-sec tg-admin" data-adm="tg-admin">
       <summary class="adm-head"><h2 class="card-title">تبليغات التيليغرام</h2><svg class="adm-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
       <div class="adm-body">
@@ -665,5 +677,6 @@
       navigator.serviceWorker.register("sw.js?v=__V__").catch(function () {});
     }
   </script>
+  <script src="assets/xmas.js?v=__V__"></script>
 </body>
 </html>
