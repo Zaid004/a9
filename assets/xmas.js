@@ -23,14 +23,20 @@
     document.body.appendChild(box);
   }
 
+  // ندفة ثلج كرستال: 6 أذرع، وبكل ذراع فرعين صغار
+  var ARM = '<path d="M12 12V2.5M12 6l-2.6-2.2M12 6l2.6-2.2M12 9l-1.8-1.5M12 9l1.8-1.5"/>';
+  var CRYSTAL = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">' +
+    [0, 60, 120, 180, 240, 300].map(function (r) { return '<g transform="rotate(' + r + ' 12 12)">' + ARM + "</g>"; }).join("") +
+    '</g><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg>';
+
   function snow() {
     if (reduce) return;
     var box = document.createElement("div");
     box.className = "xmas-snow"; box.setAttribute("aria-hidden", "true");
     var html = "";
     for (var i = 0; i < 14; i++) {
-      var size = 8 + Math.random() * 2, left = Math.random() * 100, dur = 5 + Math.random() * 2, delay = Math.random() * 0.8;
-      html += '<i style="left:' + left.toFixed(1) + "%;width:" + size.toFixed(1) + "px;height:" + size.toFixed(1) + "px;animation-duration:" + dur.toFixed(1) + "s," + "2s;animation-delay:" + delay.toFixed(2) + 's,3s"></i>';
+      var size = 12 + Math.random() * 6, left = Math.random() * 100, dur = 5 + Math.random() * 2, delay = Math.random() * 0.8;
+      html += '<i style="left:' + left.toFixed(1) + "%;width:" + size.toFixed(1) + "px;height:" + size.toFixed(1) + "px;animation-duration:" + dur.toFixed(1) + "s," + "2s;animation-delay:" + delay.toFixed(2) + 's,3s">' + CRYSTAL + "</i>";
     }
     box.innerHTML = html;
     document.body.appendChild(box);
