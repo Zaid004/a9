@@ -1229,7 +1229,7 @@
         : it.status ? '<span class="tag cons" title="' + esc(it.status) + '">ما انرسل</span>'
         : past ? '<span class="tag">فات</span>' : '<span class="tag lab">جاي</span>';
       var head = '<div class="tg-head"><b>' + esc(tgDayLabel(it.day)) + "</b>" + (it.auto ? "" : '<span class="tag gold">معدّل</span>') + st + "</div>";
-      var note = '<p class="note">ينرسل ليلة ' + esc(tgDayLabel(prevDay(it.day))) + " الساعة 11 المسا</p>";
+      var note = '<p class="note">ينرسل ليلة ' + esc(tgDayLabel(prevDay(it.day))) + " الساعة 10 المسا</p>";
       if (tg.editing === it.day) {
         return '<div class="tg-item editing">' + head +
           '<textarea id="tg-edit" class="tg-text" rows="8" maxlength="3500">' + esc(it.body) + "</textarea>" +
