@@ -2,6 +2,8 @@
   "use strict";
 
   var TIME = "11:30 صباحاً";
+  // وقت السشن: اليوم ممكن يكون إله وقت خاص (x.time) بدل 11:30
+  function timeOf(x) { return x.time || TIME; }
 
   var P = {
     lab:   { name: "مختبر المهارات", note: "المختبر الأول والثاني", cls: "lab" },
@@ -37,7 +39,7 @@
     { d: "2026-12-03", p: "video", t: "Hypertension in pregnancy & eclampsia, D.M in pregnancy", dr: "د. اخلاص جبار" },
     { d: "2026-12-06", p: "lab",   t: "Hypertension in pregnancy & eclampsia, D.M in pregnancy", where: "بناية طب المجتمع", dr: "د. يسرى نعمان" },
     { d: "2026-12-07", p: "gyn",   t: "Hypertension in pregnancy & eclampsia, D.M in pregnancy", dr: "د. هالة سعدي" },
-    { d: "2026-12-08", special: "Genetics session", note: "قاعة A · لكل المجموعات", dr: "د. بسام موسى" },
+    { d: "2026-12-08", special: "Genetics session", note: "قاعة A · لكل المجموعات", dr: "د. بسام موسى", time: "11:00 صباحاً", timeNote: "انتبهوا: الساعة 11 بالضبط، مو 11 ونص" },
     { d: "2026-12-09", p: "cons",  t: "Pelvic mass, Puerperium", dr: ["د. فرح عبد الحسين", "د. رغد نبيل", "د. نجاح شاكر", "د. نغم ابراهيم", "د. هالة سعدي", "د. لميس عبد علي", "د. دينا فائز"] },
     { d: "2026-12-10", off: "عطلة رسمية", note: "ماكو دوام" },
     { d: "2026-12-13", end: "2026-12-17", exam: true }
@@ -103,7 +105,7 @@
       next.innerHTML =
         '<div class="label"><span class="pulse"></span>' + (start <= now ? "سشن اليوم" : "السشن الجاي &middot; " + when) + "</div>" +
         '<div class="next-date">' + ICON.cal + dateHtml(x) + "</div>" +
-        (x.exam ? "" : '<div class="next-time">' + ICON.clock + TIME + "</div>") +
+        (x.exam ? "" : '<div class="next-time' + (x.time ? " changed" : "") + '">' + ICON.clock + timeOf(x) + (x.timeNote ? '<span class="time-note">' + esc(x.timeNote) + "</span>" : "") + "</div>") +
         '<div class="next-place">' + ICON.pin + placeHtml(x) + "</div>" +
         drHtml(x) +
         (x.t && x.p === "lab" ? '<div class="topic">' + esc(x.t) + "</div>" : "");
@@ -162,7 +164,7 @@
         when: start <= now ? "اليوم" : diff === 1 ? "باچر" : WEEKDAYS[start.getDay()] + " " + fmt(start),
         place: nx.exam ? "أسبوع الامتحانات" : nx.special ? nx.special : P[nx.p].name + ((nx.where || P[nx.p].note) ? " · " + (nx.where || P[nx.p].note) : ""),
         cls: nx.exam ? "exam" : nx.special ? "special" : P[nx.p].cls,
-        time: nx.exam ? "" : TIME,
+        time: nx.exam ? "" : timeOf(nx),
         dr: drText(nx)
       };
     }
@@ -176,10 +178,11 @@
     var from = isoOf(today());
     return DAYS.filter(function (x) { return x.d >= from && (x.p || x.special); }).map(function (x) {
       var dt = parse(x.d), lines = ["تبليغ سشن باچر", "", WEEKDAYS[dt.getDay()] + " " + fmt(dt)];
-      if (x.special) { lines.push(x.special); if (x.note) lines.push(x.note); lines.push("الساعة " + TIME); if (x.dr) lines.push(drText(x)); }
+      if (x.special) { lines.push(x.special); if (x.note) lines.push(x.note); lines.push("الساعة " + timeOf(x)); if (x.timeNote) lines.push("⚠️ " + x.timeNote); if (x.dr) lines.push(drText(x)); }
       else {
         var pl = P[x.p];
-        lines.push(pl.name, x.where || pl.note, "الساعة " + TIME);
+        lines.push(pl.name, x.where || pl.note, "الساعة " + timeOf(x));
+        if (x.timeNote) lines.push("⚠️ " + x.timeNote);
         if (x.dr) lines.push(drText(x));
         if (x.p === "lab" && x.t) lines.push("الموضوع: " + x.t);
       }

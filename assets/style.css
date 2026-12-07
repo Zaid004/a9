@@ -1461,3 +1461,5 @@ textarea.tg-text { resize: vertical; min-height: 160px; }
 }
 .xm-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-weight: 700; }
 .xm-row .input { flex: 1; max-width: 160px; margin: 0; }
+.next-time.changed { color: #b45309; font-weight: 800; flex-wrap: wrap; }
+.time-note { display: block; width: 100%; margin-top: 4px; font-size: .8rem; font-weight: 800; color: #b91c1c; }
