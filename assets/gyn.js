@@ -37,7 +37,7 @@
     { d: "2026-12-03", p: "video", t: "Hypertension in pregnancy & eclampsia, D.M in pregnancy", dr: "د. اخلاص جبار" },
     { d: "2026-12-06", p: "lab",   t: "Hypertension in pregnancy & eclampsia, D.M in pregnancy", where: "بناية طب المجتمع", dr: "د. يسرى نعمان" },
     { d: "2026-12-07", p: "gyn",   t: "Hypertension in pregnancy & eclampsia, D.M in pregnancy", dr: "د. هالة سعدي" },
-    { d: "2026-12-08", special: "Genetics session", note: "لكل المجموعات", dr: "د. بسام موسى" },
+    { d: "2026-12-08", special: "Genetics session", note: "قاعة A · لكل المجموعات", dr: "د. بسام موسى" },
     { d: "2026-12-09", p: "cons",  t: "Pelvic mass, Puerperium", dr: ["د. فرح عبد الحسين", "د. رغد نبيل", "د. نجاح شاكر", "د. نغم ابراهيم", "د. هالة سعدي", "د. لميس عبد علي", "د. دينا فائز"] },
     { d: "2026-12-10", off: "عطلة رسمية", note: "ماكو دوام" },
     { d: "2026-12-13", end: "2026-12-17", exam: true }
