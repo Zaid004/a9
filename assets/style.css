@@ -1463,3 +1463,25 @@ textarea.tg-text { resize: vertical; min-height: 160px; }
 .xm-row .input { flex: 1; max-width: 160px; margin: 0; }
 .next-time.changed { color: #b45309; font-weight: 800; flex-wrap: wrap; }
 .time-note { display: block; width: 100%; margin-top: 4px; font-size: .8rem; font-weight: 800; color: #b91c1c; }
+
+/* ---------- قوائم امتحان النسائية ---------- */
+.slots-card { margin-bottom: 12px; }
+.my-slot { text-align: center; margin-bottom: 14px; }
+.slot-big { font-size: 1.5rem; font-weight: 900; margin: 6px 0 12px; }
+.slot-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+.slot-row div { background: var(--bg); border-radius: 12px; padding: 8px 4px; display: grid; gap: 2px; }
+.slot-row b { font-size: 1.4rem; }
+.slot-row span { font-size: .74rem; color: var(--muted); }
+.day-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 4px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); margin-bottom: 14px; }
+.day-tabs button { position: relative; font: inherit; font-size: .74rem; white-space: nowrap; font-weight: 800; padding: 8px 2px; border: 0; border-radius: 10px; background: none; color: var(--muted); cursor: pointer; }
+.day-tabs button.on { background: var(--primary); color: var(--on-primary); }
+.ours-dot { position: absolute; top: 4px; left: 6px; width: 7px; height: 7px; border-radius: 50%; background: #d97706; }
+.slot-sec { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 10px 12px; margin-bottom: 10px; }
+.slot-sec.ours { border-color: #d97706; }
+.slot-sec.mine { border: 2px solid var(--primary); }
+.slot-sec h3 { margin: 2px 0 8px; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+.slot-p { display: flex; align-items: center; gap: 10px; padding: 7px 4px; border-top: 1px solid var(--border); font-size: .92rem; }
+.slot-p .n { width: 22px; height: 22px; border-radius: 50%; background: var(--bg); display: grid; place-items: center; font-size: .75rem; font-weight: 800; color: var(--muted); flex-shrink: 0; }
+.slot-p.ours { font-weight: 800; }
+.slot-p.me { background: var(--primary-soft); border-radius: 10px; }
+.slot-p .tag { margin-inline-start: auto; }
