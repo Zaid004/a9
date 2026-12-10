@@ -1485,3 +1485,20 @@ textarea.tg-text { resize: vertical; min-height: 160px; }
 .slot-p.ours { font-weight: 800; }
 .slot-p.me { background: var(--primary-soft); border-radius: 10px; }
 .slot-p .tag { margin-inline-start: auto; }
+
+/* دكاترة الاستشارية */
+.roster { display: grid; gap: 10px; margin-bottom: 24px; }
+.roster-day { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 10px 12px; }
+.roster-day.ours { border: 2px solid var(--cons); }
+.roster-day.exam { border-color: var(--exam); }
+.roster-day.past { opacity: .6; }
+.roster-h { font-weight: 800; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
+.roster-grid .rc { background: var(--bg); border-radius: 10px; padding: 6px 8px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.roster-grid .rc span { font-size: .72rem; color: var(--muted); }
+.roster-grid .rc b { font-size: .86rem; }
+.roster-past { margin-top: 4px; }
+.roster-past summary { cursor: pointer; color: var(--muted); font-weight: 700; padding: 6px 2px; }
+.roster-past .roster-day { margin-top: 8px; }
+.slot-dr { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 10px 12px; margin-bottom: 10px; }
+.slot-dr h3 { margin: 2px 0 8px; font-size: .95rem; }

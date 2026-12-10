@@ -1594,6 +1594,9 @@
         var ours = d.rows.some(function (r) { return r.day === x && r.sid; });
         return '<button type="button" class="' + (x === slots.day ? "on" : "") + '" data-sday="' + x + '">' + esc(dayLabel(x, true)) + (ours ? '<i class="ours-dot"></i>' : "") + "</button>";
       }).join("");
+      var dr = window.A9_consRoster ? window.A9_consRoster(slots.day) : "";
+      $("slot-dr").innerHTML = dr ? '<h3>دكاترة الاستشارية بهذا اليوم</h3>' + dr : "";
+      $("slot-dr").hidden = !dr;
       var rows = d.rows.filter(function (r) { return r.day === slots.day; }), bySlot = {};
       rows.forEach(function (r) { (bySlot[r.slot] = bySlot[r.slot] || []).push(r); });
       $("slot-list").innerHTML = Object.keys(bySlot).sort(function (a, b) { return a - b; }).map(function (s) {
