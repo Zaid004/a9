@@ -45,6 +45,34 @@
     { d: "2026-12-13", end: "2026-12-17", exam: true }
   ];
 
+
+  // جدول دكاترة الاستشارية النسائية والتوليد · كانون الأول 2026 (لكل عيادة)
+  var CLINICS = ["نسائية", "رعاية 1", "رعاية 2", "أمومة", "تنظيم أسرة", "العقم", "بولية", "طب الجنين", "الكشف المبكر", "الأورام"];
+  var R = function (a) { var o = {}; CLINICS.forEach(function (c, i) { if (a[i]) o[c] = "د. " + a[i]; }); return o; };
+  var ROSTER = {
+    "2026-12-01": R(["اشراق محمد", "عبير رياض", "", "وسن وجدي", "رشا سالم", "", "", "", "", "اخلاص جبار"]),
+    "2026-12-02": R(["فرح عبد الحسين", "دينا فائز", "هالة سعدي", "", "لميس عبد علي", "", "", "", "", "نغم ابراهيم"]),
+    "2026-12-03": R(["نور هادي", "مروة سعيد", "", "تغريد حمود", "هدى خليل", "", "شيماء كاظم", "يسرى نعمان", "", ""]),
+    "2026-12-06": R(["ندى سعيد", "ليلى حسين", "", "نجمة محمود", "نادية نايف", "", "", "", "", "رشا فاضل"]),
+    "2026-12-07": R(["زينة اسماعيل", "عبير غالب", "", "ريا خالد", "رغد عبد الحليم", "", "", "", "استبرق علي", "عفراء محجوب"]),
+    "2026-12-08": R(["عبير رياض", "اشراق محمد", "", "وسن وجدي", "", "", "", "", "", "اخلاص جبار"]),
+    "2026-12-09": R(["هالة سعدي", "لميس عبد علي", "", "", "فرح عبد الحسين", "", "", "نجاح شاكر", "", "نغم ابراهيم"]),
+    "2026-12-10": R(["هدى خليل", "شيماء كاظم", "", "تغريد حمود", "مروة سعيد", "", "", "يسرى نعمان", "نور هادي", ""]),
+    "2026-12-13": R(["ليلى حسين", "نادية نايف", "", "ندى سعيد", "نجمة محمود", "", "", "", "", "رشا فاضل"]),
+    "2026-12-14": R(["عبير غالب", "رغد عبد الحليم", "", "ريا خالد", "زينة اسماعيل", "", "", "", "", "استبرق علي"]),
+    "2026-12-15": R(["وسن وجدي", "اخلاص جبار", "", "اشراق محمد", "عبير رياض", "", "", "", "", ""]),
+    "2026-12-16": R(["لميس عبد علي", "فرح عبد الحسين", "", "دينا فائز", "هالة سعدي", "", "", "", "", "نغم ابراهيم"]),
+    "2026-12-17": R(["تغريد حمود", "يسرى نعمان", "", "مروة سعيد", "", "", "شيماء كاظم", "", "هدى خليل", ""]),
+    "2026-12-20": R(["نادية نايف", "ليلى حسين", "", "ندى سعيد", "", "", "", "", "", "رشا فاضل"]),
+    "2026-12-21": R(["ريا خالد", "رغد عبد الحليم", "", "", "زينة اسماعيل", "", "", "", "استبرق علي", "عفراء محجوب"])
+  };
+  function rosterHtml(iso) {
+    var r = ROSTER[iso]; if (!r) return "";
+    return '<div class="roster-grid">' + CLINICS.filter(function (c) { return r[c]; }).map(function (c) {
+      return '<div class="rc"><span>' + c + "</span><b>" + esc(r[c]) + "</b></div>";
+    }).join("") + "</div>";
+  }
+
   var ICON = {
     cal: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
     clock: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
@@ -145,6 +173,24 @@
         w.items.join("");
     }).join("");
     document.getElementById("list").innerHTML = html;
+    renderRoster();
+  }
+
+  function renderRoster() {
+    var el = document.getElementById("cons-roster"); if (!el) return;
+    var from = isoOf(cutoff());
+    var ours = {}; DAYS.forEach(function (x) { if (x.p === "cons") ours[x.d] = 1; });
+    var keys = Object.keys(ROSTER).sort();
+    var up = keys.filter(function (k) { return k >= from; }), past = keys.filter(function (k) { return k < from; });
+    var row = function (k, isPast) {
+      var dt = parse(k), exam = k >= "2026-12-13" && k <= "2026-12-17", off = k === "2026-12-10";
+      return '<div class="roster-day' + (isPast ? " past" : "") + (ours[k] ? " ours" : "") + (exam ? " exam" : "") + '">' +
+        '<div class="roster-h">' + WEEKDAYS[dt.getDay()] + " " + fmt(dt) +
+        (ours[k] ? ' <span class="tag cons">سشن مجموعتنا</span>' : exam ? ' <span class="tag exam">امتحانات</span>' : off ? ' <span class="tag off">عطلة رسمية</span>' : "") + "</div>" +
+        rosterHtml(k) + "</div>";
+    };
+    el.innerHTML = up.map(function (k) { return row(k, false); }).join("") +
+      (past.length ? '<details class="roster-past"><summary>الأيام اللي فاتت (' + past.length + ")</summary>" + past.map(function (k) { return row(k, true); }).join("") + "</details>" : "");
   }
 
   // موضوع السشن يطلع بس بأيام مختبر المهارات
@@ -191,6 +237,7 @@
     });
   }
   window.A9_gynAnnouncements = announcements;
+  window.A9_consRoster = rosterHtml;
   window.A9_renderGyn = render;
   window.A9_gynSummary = summary;
 })();
