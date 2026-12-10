@@ -54,7 +54,7 @@
 
   function syncFab() { var f = $("home-fab"); if (f) f.hidden = !(state.unread > 0 && !$("home").hidden); }
   function show(id) {
-    ["login", "home", "gyn", "admin", "me", "inbox", "chat", "log", "ent", "rot-gyn", "consult", "new", "exam", "xo", "xoplay", "games", "walls", "wallplay", "houses", "houseplay", "devil", "devilplay", "cards", "cardplay"].forEach(function (v) { var el = $(v); if (el) el.hidden = v !== id; });
+    ["login", "home", "gyn", "admin", "me", "inbox", "chat", "log", "ent", "rot-gyn", "consult", "new", "exam", "examlist", "xo", "xoplay", "games", "walls", "wallplay", "houses", "houseplay", "devil", "devilplay", "cards", "cardplay"].forEach(function (v) { var el = $(v); if (el) el.hidden = v !== id; });
     syncFab();
     window.scrollTo(0, 0);
   }
@@ -1020,6 +1020,7 @@
     if (h === "log" && state.me.is_admin) { show("log"); logState.filter = "all"; loadLog(false); return; }
     if (h === "ent") { show("ent"); openEnt(); return; }
     if (h === "exam") { show("exam"); openExam(); return; }
+    if (h === "examlist") { show("examlist"); openSlots(); return; }
     if (h !== "xoplay") stopXoPoll();
     if (h !== "wall" && h !== "wallplay" && h !== "walls" && window.A9W) window.A9W.stop();
     if (h !== "house" && h !== "houseplay" && h !== "houses" && window.A9H) window.A9H.stop();
@@ -1558,6 +1559,54 @@
   function fmtNum(x) { return x == null ? "—" : String(Number(x)); }
   function pct(g, mx) { return g == null ? 0 : Math.round(Number(g) / Number(mx) * 100); }
 
+  // ---------- قوائم امتحان النسائية (الوجبات بالاستشارية) ----------
+  var slots = { data: null, day: null };
+  var DAYN = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+  var MON = ["كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول"];
+  function dayLabel(iso, short) {
+    var a = iso.split("-"), d = new Date(+a[0], +a[1] - 1, +a[2]);
+    return DAYN[d.getDay()] + (short ? " " + d.getDate() : " " + d.getDate() + " " + MON[d.getMonth()]);
+  }
+  function loadSlots() {
+    if (slots.data) return Promise.resolve(slots.data);
+    return rpc("a9_exam_slots", { p_token: getToken() }).then(function (d) { slots.data = d; return d; });
+  }
+  function renderSlotsMini() {
+    loadSlots().then(function (d) {
+      if (d && d.mine) $("slots-mini").textContent = "امتحانك: " + dayLabel(d.mine.day) + " · الوجبة " + d.mine.slot;
+    }).catch(function () {});
+  }
+  function openSlots() {
+    loading(true);
+    loadSlots().then(function (d) {
+      loading(false);
+      var days = []; (d.rows || []).forEach(function (r) { if (days.indexOf(r.day) === -1) days.push(r.day); });
+      if (!slots.day) slots.day = d.mine ? d.mine.day : days[0];
+      var me = d.mine, my = state.me;
+      if (me) {
+        var mates = d.rows.filter(function (r) { return r.day === me.day && r.slot === me.slot; });
+        $("my-slot").innerHTML = '<span class="grade-label">امتحانك</span>' +
+          '<div class="slot-big">' + esc(dayLabel(me.day)) + "</div>" +
+          '<div class="slot-row"><div><b>' + me.slot + '</b><span>الوجبة</span></div><div><b>' + me.ord + '</b><span>ترتيبك بالوجبة</span></div><div><b>' + mates.length + '</b><span>طلاب بوجبتك</span></div></div>' +
+          '<p class="note">وياك: ' + mates.filter(function (r) { return !(my && r.sid === my.id); }).map(function (r) { return esc(r.name.split(" ").slice(0, 2).join(" ")); }).join("، ") + "</p>";
+      } else $("my-slot").innerHTML = '<p class="note center-text">ما لگينا اسمك بالقوائم.</p>';
+      $("slot-days").innerHTML = days.map(function (x) {
+        var ours = d.rows.some(function (r) { return r.day === x && r.sid; });
+        return '<button type="button" class="' + (x === slots.day ? "on" : "") + '" data-sday="' + x + '">' + esc(dayLabel(x, true)) + (ours ? '<i class="ours-dot"></i>' : "") + "</button>";
+      }).join("");
+      var rows = d.rows.filter(function (r) { return r.day === slots.day; }), bySlot = {};
+      rows.forEach(function (r) { (bySlot[r.slot] = bySlot[r.slot] || []).push(r); });
+      $("slot-list").innerHTML = Object.keys(bySlot).sort(function (a, b) { return a - b; }).map(function (s) {
+        var list = bySlot[s], hasOurs = list.some(function (r) { return r.sid; }), mine = me && me.day === slots.day && String(me.slot) === s;
+        return '<section class="slot-sec' + (mine ? " mine" : hasOurs ? " ours" : "") + '"><h3>الوجبة ' + s + (mine ? ' <span class="tag special">وجبتك</span>' : hasOurs ? ' <span class="tag gold">مجموعتنا</span>' : "") + "</h3>" +
+          list.map(function (r) {
+            var isMe = my && r.sid === my.id;
+            return '<div class="slot-p' + (r.sid ? " ours" : "") + (isMe ? " me" : "") + '"><span class="n">' + r.ord + "</span><span>" + esc(r.name) + "</span>" + (isMe ? '<span class="tag special">أنت</span>' : "") + "</div>";
+          }).join("") + "</section>";
+      }).join("");
+    }).catch(function () { loading(false); $("slot-list").innerHTML = '<p class="error">ما گدرنا نجيب القوائم.</p>'; });
+  }
+
   function renderExamMini() {
     rpc("a9_exam_mine", { p_token: getToken(), p_exam: EXAM }).then(function (rows) {
       exam.mine = rows || [];
@@ -2047,7 +2096,7 @@
   }
 
   function renderHome() {
-    renderExamMini();
+    renderExamMini(); renderSlotsMini();
     refreshXoBadge();
     loadMyGrades().then(renderEntMini).catch(function () {});
     renderGallery();
@@ -2171,6 +2220,7 @@
     });
   })();
   $("xm-save").addEventListener("click", saveXmas);
+  $("slot-days").addEventListener("click", function (e) { var b = e.target.closest("[data-sday]"); if (!b) return; slots.day = b.dataset.sday; openSlots(); });
   $("admin-list").addEventListener("click", function (e) {
     var b = e.target.closest("[data-reset]"); if (b) resetPin(Number(b.dataset.reset), b.dataset.name);
     var l = e.target.closest("[data-devlog]"); if (l) toggleDevLog(Number(l.dataset.devlog));
