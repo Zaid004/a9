@@ -117,11 +117,6 @@
       <div class="rot-count" id="rot-count"></div>
     </a>
 
-    <a href="#examlist" class="exam-card slots-card">
-      <span class="exam-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M9 3v4M15 3v4M8 14h3M8 17h6"/></svg></span>
-      <span class="done-main"><b>قوائم امتحان النسائية</b><span class="done-sub" id="slots-mini">الاستشارية · 13–17 كانون الأول</span></span>
-      <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
-    </a>
     <a href="#exam" class="exam-card">
       <span class="exam-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 15.5h5M10 8.5h2"/></svg></span>
       <span class="done-main"><b>نتائج امتحان المد</b><span class="done-sub" id="exam-mini">ENT · العيون · الكسور · النسائية</span></span>
@@ -154,7 +149,7 @@
 
   <!-- نتائج امتحان المد -->
   <main id="examlist" class="view page narrow" hidden>
-    <a href="#" class="back">رجوع</a>
+    <a href="#rot-gyn" class="back">رجوع</a>
     <h1>قوائم امتحان النسائية</h1>
     <p class="sub">الامتحان بالاستشارية &middot; المرحلة الخامسة</p>
     <section class="card my-slot" id="my-slot"></section>
@@ -402,6 +397,11 @@
       <a href="#gyn" class="tile">
         <span class="tile-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
         <span class="tile-main"><b>الجدول</b><span>أيام الروتة وأماكنها</span></span>
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      </a>
+      <a href="#examlist" class="tile">
+        <span class="tile-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M9 3v4M15 3v4M8 14h3M8 17h6"/></svg></span>
+        <span class="tile-main"><b>قوائم الامتحان</b><span id="slots-mini">الاستشارية · 13–17 كانون الأول</span></span>
         <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
       </a>
       <a href="#consult" class="tile">
