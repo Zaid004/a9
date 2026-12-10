@@ -1510,3 +1510,9 @@ textarea.tg-text { resize: vertical; min-height: 160px; }
 .slot-sec:not(.ours):not(.mine) .slot-p .n { width: 17px; height: 17px; font-size: .62rem; }
 .slot-sec.ours, .slot-sec.mine { padding: 12px 14px; }
 .slot-sec.ours .slot-p, .slot-sec.mine .slot-p { font-size: .96rem; padding: 8px 4px; }
+
+/* كل وجبتين من غير مجموعتنا جنب بعض، ووجبات مجموعتنا بعرض كامل */
+#slot-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; grid-auto-flow: row dense; align-items: start; }
+#slot-list > .slot-sec { margin-bottom: 0; min-width: 0; }
+#slot-list > .slot-sec.ours, #slot-list > .slot-sec.mine, #slot-list > p { grid-column: 1 / -1; }
+.slot-sec:not(.ours):not(.mine) .slot-p span:not(.n) { min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
