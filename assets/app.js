@@ -1613,10 +1613,10 @@
 
   // ---------- جدول الامتحانات النهائية (Group A) ----------
   var FINALS = [
-    { d: "2026-12-31", subj: "Women's health", ar: "النسائية والتوليد", type: "MCQ", lec: ["21 Gyn", "35 Obst"], n: 56 },
-    { d: "2027-01-12", subj: "Orthopedic", ar: "الكسور", type: "MCQ + Essay", lec: ["53 محاضرة"], n: 53 },
-    { d: "2027-01-17", subj: "Ophthalmology", ar: "العيون", type: "MCQ", lec: ["24 محاضرة"], n: 24 },
-    { d: "2027-01-21", subj: "ENT", ar: "الأنف والأذن والحنجرة", type: "MCQ", lec: ["8 Ear", "8 Nose", "10 Throat"], n: 26 }
+    { d: "2026-12-31", subj: "Women's health", ar: "النسائية والتوليد", short: "النسائية", type: "MCQ", lec: ["21 Gyn", "35 Obst"], n: 56 },
+    { d: "2027-01-12", subj: "Orthopedic", ar: "الكسور", short: "الكسور", type: "MCQ + Essay", lec: ["53 محاضرة"], n: 53 },
+    { d: "2027-01-17", subj: "Ophthalmology", ar: "العيون", short: "العيون", type: "MCQ", lec: ["24 محاضرة"], n: 24 },
+    { d: "2027-01-21", subj: "ENT", ar: "الأنف والأذن والحنجرة", short: "ENT", type: "MCQ", lec: ["8 Ear", "8 Nose", "10 Throat"], n: 26 }
   ];
   function bgToday() {
     var p = {}; new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Baghdad", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
@@ -1627,8 +1627,18 @@
   function inDays(n) { return n === 0 ? "اليوم" : n === 1 ? "باچر" : n === 2 ? "بعد يومين" : n <= 10 ? "بعد " + n + " أيام" : "بعد " + n + " يوم"; }
   function nextFinal() { for (var i = 0; i < FINALS.length; i++) if (daysTo(FINALS[i].d) >= 0) return i; return -1; }
   function renderFinalsMini() {
-    var i = nextFinal(); if (i < 0) { $("finals-mini").textContent = "خلصت الامتحانات"; return; }
-    var f = FINALS[i]; $("finals-mini").textContent = "الجاي: " + f.ar + " · " + inDays(daysTo(f.d));
+    var ni = nextFinal();
+    if (ni < 0) { $("fh-next").innerHTML = '<span class="rot-label">خلصت الامتحانات</span><span class="rot-place">الله يوفقكم</span>'; }
+    else {
+      var f = FINALS[ni], n = daysTo(f.d);
+      $("fh-next").innerHTML = '<span class="rot-label">الامتحان الجاي &middot; ' + inDays(n) + "</span>" +
+        '<span class="rot-place">' + esc(f.ar) + " &middot; " + esc(dayLabel(f.d)) + "</span>" +
+        '<span class="rot-dr">' + esc(f.type) + "</span>";
+    }
+    $("fh-chips").innerHTML = FINALS.map(function (f, i) {
+      var dt = isoDate(f.d), past = daysTo(f.d) < 0;
+      return '<span class="fh-chip' + (i === ni ? " on" : "") + (past ? " past" : "") + '"><b>' + dt.getDate() + "/" + (dt.getMonth() + 1) + "</b><i>" + esc(f.short) + "</i></span>";
+    }).join("");
   }
   function renderFinals() {
     var ni = nextFinal();
@@ -2144,14 +2154,6 @@
     loadMyGrades().then(renderEntMini).catch(function () {});
     renderGallery();
     loadGallery().then(renderGallery).catch(function () {});
-    var s = window.A9_gynSummary();
-    $("rot-bar").style.width = Math.round((s.done / s.total) * 100) + "%";
-    $("rot-count").textContent = "خلصت " + s.done + " من " + s.total + " سشن";
-    $("rot-next").innerHTML = s.next
-      ? '<span class="rot-label">' + (s.next.when === "اليوم" ? "اليوم" : "الجاي: " + esc(s.next.when)) + "</span>" +
-        '<span class="rot-place">' + esc(s.next.place) + (s.next.time ? " &middot; " + esc(s.next.time) : "") + "</span>"+
-        (s.next.dr ? '<span class="rot-dr">' + esc(s.next.dr) + "</span>" : "")
-      : '<span class="rot-label">خلصت الروتة</span>';
   }
 
   // ---------- events ----------
