@@ -54,7 +54,7 @@
 
   function syncFab() { var f = $("home-fab"); if (f) f.hidden = !(state.unread > 0 && !$("home").hidden); }
   function show(id) {
-    ["login", "home", "gyn", "admin", "me", "inbox", "chat", "log", "ent", "rot-gyn", "consult", "new", "exam", "examlist", "xo", "xoplay", "games", "walls", "wallplay", "houses", "houseplay", "devil", "devilplay", "cards", "cardplay"].forEach(function (v) { var el = $(v); if (el) el.hidden = v !== id; });
+    ["login", "home", "gyn", "admin", "me", "inbox", "chat", "log", "ent", "rot-gyn", "consult", "new", "exam", "examlist", "finals", "xo", "xoplay", "games", "walls", "wallplay", "houses", "houseplay", "devil", "devilplay", "cards", "cardplay"].forEach(function (v) { var el = $(v); if (el) el.hidden = v !== id; });
     syncFab();
     window.scrollTo(0, 0);
   }
@@ -1021,6 +1021,7 @@
     if (h === "ent") { show("ent"); openEnt(); return; }
     if (h === "exam") { show("exam"); openExam(); return; }
     if (h === "examlist") { show("examlist"); openSlots(); return; }
+    if (h === "finals") { show("finals"); renderFinals(); return; }
     if (h !== "xoplay") stopXoPoll();
     if (h !== "wall" && h !== "wallplay" && h !== "walls" && window.A9W) window.A9W.stop();
     if (h !== "house" && h !== "houseplay" && h !== "houses" && window.A9H) window.A9H.stop();
@@ -1610,6 +1611,45 @@
     }).catch(function () { loading(false); $("slot-list").innerHTML = '<p class="error">ما گدرنا نجيب القوائم.</p>'; });
   }
 
+  // ---------- جدول الامتحانات النهائية (Group A) ----------
+  var FINALS = [
+    { d: "2026-12-31", subj: "Women's health", ar: "النسائية والتوليد", type: "MCQ", lec: ["21 Gyn", "35 Obst"], n: 56 },
+    { d: "2027-01-12", subj: "Orthopedic", ar: "الكسور", type: "MCQ + Essay", lec: ["53 محاضرة"], n: 53 },
+    { d: "2027-01-17", subj: "Ophthalmology", ar: "العيون", type: "MCQ", lec: ["24 محاضرة"], n: 24 },
+    { d: "2027-01-21", subj: "ENT", ar: "الأنف والأذن والحنجرة", type: "MCQ", lec: ["8 Ear", "8 Nose", "10 Throat"], n: 26 }
+  ];
+  function bgToday() {
+    var p = {}; new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Baghdad", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+    return new Date(+p.year, +p.month - 1, +p.day);
+  }
+  function isoDate(iso) { var a = iso.split("-"); return new Date(+a[0], +a[1] - 1, +a[2]); }
+  function daysTo(iso) { return Math.round((isoDate(iso) - bgToday()) / 86400000); }
+  function inDays(n) { return n === 0 ? "اليوم" : n === 1 ? "باچر" : n === 2 ? "بعد يومين" : n <= 10 ? "بعد " + n + " أيام" : "بعد " + n + " يوم"; }
+  function nextFinal() { for (var i = 0; i < FINALS.length; i++) if (daysTo(FINALS[i].d) >= 0) return i; return -1; }
+  function renderFinalsMini() {
+    var i = nextFinal(); if (i < 0) { $("finals-mini").textContent = "خلصت الامتحانات"; return; }
+    var f = FINALS[i]; $("finals-mini").textContent = "الجاي: " + f.ar + " · " + inDays(daysTo(f.d));
+  }
+  function renderFinals() {
+    var ni = nextFinal();
+    if (ni < 0) $("finals-next").innerHTML = '<p class="note center-text">خلصت الامتحانات، الله يوفقكم</p>';
+    else {
+      var f = FINALS[ni], n = daysTo(f.d);
+      $("finals-next").innerHTML = '<span class="grade-label">الامتحان الجاي</span>' +
+        '<div class="fn-subj">' + esc(f.ar) + ' <bdi dir="ltr">' + esc(f.subj) + "</bdi></div>" +
+        '<div class="fn-count"><b>' + (n === 0 ? "اليوم" : n) + "</b>" + (n === 0 ? "" : "<span>" + (n === 1 ? "يوم" : n <= 10 ? "أيام" : "يوم") + " باقية</span>") + "</div>" +
+        '<div class="fn-date">' + esc(dayLabel(f.d)) + " · " + esc(f.type) + "</div>";
+    }
+    $("finals-list").innerHTML = FINALS.map(function (f, i) {
+      var n = daysTo(f.d), dt = isoDate(f.d);
+      return '<div class="fin' + (n < 0 ? " past" : "") + (i === ni ? " next" : "") + '">' +
+        '<div class="fin-date"><b>' + dt.getDate() + "</b><span>" + MON[dt.getMonth()] + "</span><i>" + DAYN[dt.getDay()] + "</i></div>" +
+        '<div class="fin-body"><div class="fin-subj">' + esc(f.ar) + ' <bdi dir="ltr">' + esc(f.subj) + "</bdi></div>" +
+        '<div class="fin-tags"><span class="tag">' + esc(f.type) + "</span>" + f.lec.map(function (x) { return '<span class="tag soft"><bdi>' + esc(x) + "</bdi></span>"; }).join("") + "</div>" +
+        '<div class="fin-when">' + (n < 0 ? "خلص" : inDays(n)) + "</div></div></div>";
+    }).join("");
+  }
+
   function renderExamMini() {
     rpc("a9_exam_mine", { p_token: getToken(), p_exam: EXAM }).then(function (rows) {
       exam.mine = rows || [];
@@ -2099,7 +2139,7 @@
   }
 
   function renderHome() {
-    renderExamMini(); renderSlotsMini();
+    renderExamMini(); renderSlotsMini(); renderFinalsMini();
     refreshXoBadge();
     loadMyGrades().then(renderEntMini).catch(function () {});
     renderGallery();

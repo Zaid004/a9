@@ -1516,3 +1516,29 @@ textarea.tg-text { resize: vertical; min-height: 160px; }
 #slot-list > .slot-sec { margin-bottom: 0; min-width: 0; }
 #slot-list > .slot-sec.ours, #slot-list > .slot-sec.mine, #slot-list > p { grid-column: 1 / -1; }
 .slot-sec:not(.ours):not(.mine) .slot-p span:not(.n) { min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
+
+/* جدول الامتحانات النهائية */
+.finals-card { background: linear-gradient(135deg, #0f172a, #1e3a5f 55%, #b45309 140%); }
+.finals-next { text-align: center; }
+.fn-subj { font-size: 1.25rem; font-weight: 800; margin-top: 6px; }
+.fn-subj bdi { display: block; font-size: .85rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
+.fn-count { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin: 10px 0 4px; }
+.fn-count b { font-size: 3rem; line-height: 1; color: var(--primary); }
+.fn-count span { color: var(--muted); font-weight: 700; }
+.fn-date { color: var(--muted); font-size: .9rem; }
+.finals-list { display: grid; gap: 10px; margin-top: 14px; }
+.fin { display: flex; gap: 12px; align-items: stretch; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 10px; }
+.fin.next { border: 2px solid #e7b53b; box-shadow: 0 8px 22px rgba(231,181,59,.18); }
+.fin.past { opacity: .55; }
+.fin-date { flex: 0 0 72px; border-radius: 14px; background: linear-gradient(160deg, #0f172a, #1e3a5f); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 4px; text-align: center; }
+.fin-date b { font-size: 1.7rem; line-height: 1; }
+.fin-date span { font-size: .72rem; opacity: .85; margin-top: 3px; }
+.fin-date i { font-style: normal; font-size: .72rem; color: #e7b53b; font-weight: 800; margin-top: 2px; }
+.fin-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+.fin-subj { font-weight: 800; }
+.fin-subj bdi { color: var(--muted); font-weight: 700; font-size: .85rem; }
+.fin-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.fin-tags .tag { font-size: .74rem; background: var(--primary-soft); color: var(--primary); }
+.fin-tags .tag.soft { background: var(--bg); color: var(--muted); }
+.fin-when { font-size: .8rem; font-weight: 800; color: #b45309; }
+.fin.past .fin-when { color: var(--muted); }
