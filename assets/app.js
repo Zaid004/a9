@@ -1669,7 +1669,8 @@
   var qb = { lectures: null, quiz: null, ans: {}, i: 0, review: null, admin: null, tab: "att" };
   var SUBJ_AR = { gyn: "النسائية", obs: "التوليد", ortho: "الكسور", eye: "العيون", ent: "ENT" };
   var L = ["A", "B", "C", "D", "E", "F"];
-  function qbTitle(l) { return (SUBJ_AR[l.subject] || l.subject) + " · محاضرة " + l.no; }
+  function qbPart(l) { return l.subject === "gyn" && l.part === "obs" ? "obs" : l.subject; }
+  function qbTitle(l) { return (SUBJ_AR[qbPart(l)] || l.subject) + " · محاضرة " + l.no; }
   function loadQbLectures() { return rpc("a9_qb_lectures", { p_token: getToken() }).then(function (r) { qb.lectures = r || []; return qb.lectures; }); }
   function renderQbMini() {
     loadQbLectures().then(function (ls) {
@@ -1706,11 +1707,13 @@
       $("qb-list").className = "qb-list";
       var mine = ls.filter(function (l) { return l.subject === subj; });
       qb.subj = subj;
+      var parts = mine.map(qbPart).filter(function (x, i, a) { return a.indexOf(x) === i; }).length;
       if (!qb.pick || qb.pickSubj !== subj) { qb.pick = {}; mine.forEach(function (l) { qb.pick[l.id] = true; }); qb.pickSubj = subj; }
       $("qb-list").innerHTML = mine.length ? (mine.length > 1 ? '<div class="qb-pickall"><button type="button" class="small-btn" data-qball="1">حدد الكل</button><button type="button" class="small-btn" data-qball="0">شيل التحديد</button></div>' : "") +
-        mine.map(function (l) {
+        mine.map(function (l, k) {
+          var head = parts > 1 && (!k || qbPart(mine[k - 1]) !== qbPart(l)) ? '<h3 class="qb-part">' + esc(SUBJ_AR[qbPart(l)] || l.subject) + "</h3>" : "";
           var st = l.done ? 'جاوبت <bdi dir="ltr">' + l.done + "/" + l.n + '</bdi> · صح <bdi dir="ltr">' + l.ok + "</bdi>" : "ما اختبرت بعد";
-          return '<button type="button" class="qb-lec pick' + (qb.pick[l.id] ? " on" : "") + '" data-qlec="' + l.id + '"><span class="qb-check"></span><span class="qb-main"><small>المحاضرة ' + l.no + "</small><b>" + esc(l.title) + "</b><span>" + l.n + " سؤال · " + st + "</span></span></button>";
+          return head + '<button type="button" class="qb-lec pick' + (qb.pick[l.id] ? " on" : "") + '" data-qlec="' + l.id + '"><span class="qb-check"></span><span class="qb-main"><small>المحاضرة ' + l.no + "</small><b>" + esc(l.title) + "</b><span>" + l.n + " سؤال · " + st + "</span></span></button>";
         }).join("") + '<div class="qb-startbar"><button type="button" class="btn" id="qb-start" data-qstart="1"></button></div>'
         : '<p class="note center-text">ماكو محاضرات بهالمادة بعد.</p>';
       qbStartLabel();
