@@ -1672,3 +1672,5 @@ textarea.tg-text { resize: vertical; min-height: 160px; }
 .qb-exp { font-size: .82rem; padding: 8px 10px; }
 .qb-nav .btn { padding: 10px; font-size: .9rem; }
 .qb-dots button { width: 30px; height: 30px; font-size: .74rem; }
+.qb-part { margin: 14px 2px 6px; font-size: 14px; color: var(--muted, #64748b); font-weight: 700; }
+.qb-pickall + .qb-part { margin-top: 4px; }
