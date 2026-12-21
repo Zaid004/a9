@@ -1647,3 +1647,28 @@ textarea.tg-text { resize: vertical; min-height: 160px; }
 .qb-end { display: block; margin: 12px auto 0; background: none; border: 0; color: var(--muted); font: inherit; font-size: .85rem; text-decoration: underline; cursor: pointer; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .qb-lec.pick.on { background: rgba(4,120,87,.18); } }
 .qb-wrongbtn { width: 100%; margin: 12px 0 4px; padding: 14px; background: #b91c1c; }
+/* رابط المراجعة: صغير وهادئ */
+.qb-mist { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding: 10px 14px; border-radius: 14px; background: var(--surface); border: 1px dashed var(--border); color: var(--muted); font-size: .86rem; font-weight: 700; text-decoration: none; }
+.qb-mist .chev { width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.qb-wrongbtn { background: var(--primary); }
+/* بنك الأسئلة: مربعات أصغر */
+.qb-subjs { gap: 8px; }
+.qb-subj { min-height: 72px; padding: 10px 12px; border-radius: 16px; gap: 2px; box-shadow: 0 6px 14px rgba(15,23,42,.14); }
+.qb-sname { font-size: .92rem; }
+.qb-scount { font-size: .7rem; }
+.qb-list { gap: 8px; }
+.qb-lec { padding: 8px 10px; border-radius: 14px; gap: 10px; }
+.qb-lec .qb-main b { font-size: .92rem; }
+.qb-main small, .qb-main span { font-size: .72rem; }
+.qb-check { flex-basis: 22px; height: 22px; border-radius: 7px; }
+.qb-lec.pick.on .qb-check::after { width: 5px; height: 10px; border-width: 0 2.5px 2.5px 0; }
+.qb-pickall .small-btn { font-size: .75rem; padding: 3px 10px; }
+.qb-startbar .btn { padding: 11px; font-size: .92rem; }
+.qb-q { padding: 12px; }
+.qb-stem { font-size: .92rem; margin-bottom: 10px; }
+.qb-opts { gap: 6px; }
+.qb-opt { padding: 8px 10px; font-size: .86rem; border-radius: 12px; }
+.qb-opt b { flex-basis: 22px; height: 22px; font-size: .72rem; }
+.qb-exp { font-size: .82rem; padding: 8px 10px; }
+.qb-nav .btn { padding: 10px; font-size: .9rem; }
+.qb-dots button { width: 30px; height: 30px; font-size: .74rem; }
