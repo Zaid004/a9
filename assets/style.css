@@ -1635,3 +1635,14 @@ textarea.tg-text { resize: vertical; min-height: 160px; }
 .qb-mist-ico { flex: 0 0 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: #b91c1c; color: #fff; font-weight: 800; font-size: 1.3rem; }
 .qb-mist .chev { width: 20px; height: 20px; fill: none; stroke: #991b1b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .qb-redo { margin-top: 10px; display: block; text-align: center; text-decoration: none; }
+.qb-lec.pick { width: 100%; font: inherit; text-align: right; cursor: pointer; }
+.qb-check { flex: 0 0 28px; height: 28px; border-radius: 9px; border: 2px solid var(--border); display: grid; place-items: center; }
+.qb-lec.pick.on { border-color: #047857; background: #ecfdf5; }
+.qb-lec.pick.on .qb-check { background: #047857; border-color: #047857; }
+.qb-lec.pick.on .qb-check::after { content: ""; width: 7px; height: 13px; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg) translate(-1px, -1px); }
+.qb-pickall { display: flex; gap: 8px; justify-content: flex-start; }
+.qb-startbar { position: sticky; bottom: 12px; margin-top: 6px; }
+.qb-startbar .btn { width: 100%; padding: 14px; margin: 0; }
+.qb-startbar .btn:disabled { opacity: .5; }
+.qb-end { display: block; margin: 12px auto 0; background: none; border: 0; color: var(--muted); font: inherit; font-size: .85rem; text-decoration: underline; cursor: pointer; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .qb-lec.pick.on { background: rgba(4,120,87,.18); } }
