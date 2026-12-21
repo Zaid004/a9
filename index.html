@@ -118,7 +118,7 @@
 
     <a href="#qbank" class="exam-card qb-card">
       <span class="exam-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M10 8.2a2 2 0 1 1 2.6 1.9c-.6.2-.6.6-.6 1.2M12 13.6v.1"/></svg></span>
-      <span class="done-main"><b>بنك الأسئلة</b><span class="done-sub" id="qb-mini">اختبر نفسك · وزاري وسنين سابقة</span></span>
+      <span class="done-main"><b>بنك الأسئلة</b><span class="done-sub" id="qb-mini">اختبر نفسك بأسئلة كل محاضرة</span></span>
       <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
     </a>
     <a href="#exam" class="exam-card">
@@ -166,9 +166,10 @@
   </main>
 
   <main id="qbank" class="view page narrow" hidden>
-    <a href="#" class="back">رجوع</a>
-    <h1>بنك الأسئلة</h1>
-    <p class="sub">اختار محاضرة واختبر نفسك. الأجوبة والشرح تطلع بعد ما تسلّم.</p>
+    <a href="#" class="back" id="qb-back">رجوع</a>
+    <h1 id="qb-title">بنك الأسئلة</h1>
+    <p class="sub" id="qb-sub">اختار المادة</p>
+    <a href="#qbwrong" class="qb-mist" id="qb-mist" hidden></a>
     <div id="qb-list" class="qb-list"></div>
     <section id="qb-admin" class="qb-admin" hidden>
       <h2>نتائج الطلاب</h2>
@@ -178,7 +179,7 @@
   </main>
 
   <main id="qbquiz" class="view page narrow" hidden>
-    <a href="#qbank" class="back">رجوع</a>
+    <a href="#qbank" class="back" id="qbq-back">رجوع</a>
     <div id="qb-quiz"></div>
   </main>
 
