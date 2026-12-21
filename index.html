@@ -116,6 +116,11 @@
       <div class="fh-chips" id="fh-chips"></div>
     </a>
 
+    <a href="#qbank" class="exam-card qb-card">
+      <span class="exam-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M10 8.2a2 2 0 1 1 2.6 1.9c-.6.2-.6.6-.6 1.2M12 13.6v.1"/></svg></span>
+      <span class="done-main"><b>بنك الأسئلة</b><span class="done-sub" id="qb-mini">اختبر نفسك · وزاري وسنين سابقة</span></span>
+      <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </a>
     <a href="#exam" class="exam-card">
       <span class="exam-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 15.5h5M10 8.5h2"/></svg></span>
       <span class="done-main"><b>نتائج امتحان المد</b><span class="done-sub" id="exam-mini">ENT · العيون · الكسور · النسائية</span></span>
@@ -158,6 +163,23 @@
     <p class="sub">Group A &middot; المرحلة الخامسة</p>
     <section class="card finals-next" id="finals-next"></section>
     <div id="finals-list" class="finals-list"></div>
+  </main>
+
+  <main id="qbank" class="view page narrow" hidden>
+    <a href="#" class="back">رجوع</a>
+    <h1>بنك الأسئلة</h1>
+    <p class="sub">اختار محاضرة واختبر نفسك. الأجوبة والشرح تطلع بعد ما تسلّم.</p>
+    <div id="qb-list" class="qb-list"></div>
+    <section id="qb-admin" class="qb-admin" hidden>
+      <h2>نتائج الطلاب</h2>
+      <div class="day-tabs" id="qb-atabs"><button type="button" class="on" data-qbtab="att">الاختبارات</button><button type="button" data-qbtab="q">الأسئلة</button></div>
+      <div id="qb-results"></div>
+    </section>
+  </main>
+
+  <main id="qbquiz" class="view page narrow" hidden>
+    <a href="#qbank" class="back">رجوع</a>
+    <div id="qb-quiz"></div>
   </main>
 
   <main id="examlist" class="view page narrow" hidden>
