@@ -1646,3 +1646,4 @@ textarea.tg-text { resize: vertical; min-height: 160px; }
 .qb-startbar .btn:disabled { opacity: .5; }
 .qb-end { display: block; margin: 12px auto 0; background: none; border: 0; color: var(--muted); font: inherit; font-size: .85rem; text-decoration: underline; cursor: pointer; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .qb-lec.pick.on { background: rgba(4,120,87,.18); } }
+.qb-wrongbtn { width: 100%; margin: 12px 0 4px; padding: 14px; background: #b91c1c; }
