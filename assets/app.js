@@ -1024,7 +1024,7 @@
     if (h === "examlist") { show("examlist"); openSlots(); return; }
     if (h === "finals") { show("finals"); renderFinals(); return; }
     if (h === "qbank") { show("qbank"); openQbank(parts[1] || ""); return; }
-    if (h === "qbwrong") { show("qbquiz"); openMistakes(); return; }
+    if (h === "qbwrong") { show("qbquiz"); openMistakes(parts[1] || ""); return; }
     if (h.indexOf("qb-") === 0) { show("qbquiz"); startQuiz([Number(h.slice(3))]); return; }
     if (h === "qbtest") { if (!qb.quiz) { location.hash = "#qbank"; return; } show("qbquiz"); renderQuiz(); return; }
     if (h !== "xoplay") stopXoPoll();
@@ -1684,8 +1684,10 @@
       loading(false);
       var ls = res[0]; qb.mist = res[1] || [];
       var admin = state.me && state.me.is_admin;
-      $("qb-mist").hidden = !qb.mist.length;
-      $("qb-mist").innerHTML = '<span class="qb-mist-ico">!</span><span class="qb-main"><b>أسئلتك الغلط</b><span>' + qb.mist.length + " سؤال تحتاج تراجعه</span></span>" + '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
+      var sm = qb.mist.filter(function (q) { return q.lecture.subject === subj; }).length;
+      $("qb-mist").hidden = !subj || !sm;
+      $("qb-mist").href = "#qbwrong/" + subj;
+      $("qb-mist").innerHTML = '<span>للمراجعة: ' + sm + (sm === 1 ? " سؤال" : " أسئلة") + ' غلطت بيها</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
       if (!subj) {
         $("qb-back").href = "#"; $("qb-title").textContent = "بنك الأسئلة"; $("qb-sub").textContent = "اختار المادة";
         $("qb-list").className = "qb-subjs";
@@ -1719,13 +1721,14 @@
     var pc = Math.round(st.ok / st.n * 100);
     return '<div class="qb-stat"><span>جاوبه صح <b>' + pc + "%</b> من الطلاب</span><small>(" + st.n + (st.n === 1 ? " جواب" : " أجوبة") + ')</small><i style="--p:' + pc + '%"></i></div>';
   }
-  function openMistakes() {
-    $("qbq-back").href = "#qbank"; qb.quiz = null;
+  function openMistakes(subj) {
+    qb.wsubj = subj || null;
+    $("qbq-back").href = subj ? "#qbank/" + subj : "#qbank"; qb.quiz = null;
     loading(true);
     rpc("a9_qb_mistakes", { p_token: getToken() }).then(function (ms) {
-      loading(false); ms = ms || [];
-      $("qb-quiz").innerHTML = '<h1 class="qb-h">أسئلتك الغلط</h1><p class="sub">كل سؤال آخر مرة جاوبته غلط. من تجاوبه صح ينشال من هنا.</p>' +
-        (ms.length ? '<button type="button" class="btn qb-wrongbtn" data-qwrong="1">اختبرني بس بهالأسئلة · ' + ms.length + " سؤال</button>" : "") +
+      loading(false); ms = (ms || []).filter(function (q) { return !subj || q.lecture.subject === subj; });
+      $("qb-quiz").innerHTML = '<h1 class="qb-h">أسئلة للمراجعة</h1><p class="sub">الأسئلة اللي آخر مرة جاوبتها غلط. من تجاوبها صح تنشال من هنا.</p>' +
+        (ms.length ? '<button type="button" class="btn qb-wrongbtn" data-qwrong="1">اختبرني بس بهالأسئلة · ' + ms.length + (ms.length === 1 ? " سؤال" : " أسئلة") + "</button>" : "") +
         (ms.length ? ms.map(function (q, k) {
           var lec = q.lecture;
           return '<section class="card qb-q rev bad"><div class="qb-src"><span class="tag soft">' + esc(qbTitle(lec)) + "</span>" + srcTag(q.source) + '</div><p class="qb-stem" dir="ltr">' + esc(q.stem) + '</p><div class="qb-opts" dir="ltr">' +
@@ -1778,7 +1781,7 @@
     if (!ids.length) return;
     beginQuiz(rpc("a9_qb_start", { p_token: getToken(), p_lectures: ids }), ids);
   }
-  function startWrong() { beginQuiz(rpc("a9_qb_start_wrong", { p_token: getToken() }), null); }
+  function startWrong() { beginQuiz(rpc("a9_qb_start_wrong", { p_token: getToken(), p_subject: qb.wsubj || null }), null); }
   function beginQuiz(call, ids) {
     loading(true);
     call.then(function (r) {
@@ -1788,7 +1791,8 @@
       var lecs = {}; r.lectures.forEach(function (l) { lecs[l.id] = l; });
       qb.quiz = { attempt: r.attempt, lectures: r.lectures, lecs: lecs, questions: r.questions, ids: ids, wrong: !!r.only_wrong };
       qb.res = {}; qb.i = 0; qb.done = false; qb.busy = false; qb.lectures = null;
-      $("qbq-back").href = r.only_wrong ? "#qbwrong" : "#qbank/" + r.lectures[0].subject;
+      qb.wsubj = r.lectures[0].subject;
+      $("qbq-back").href = r.only_wrong ? "#qbwrong/" + qb.wsubj : "#qbank/" + qb.wsubj;
       if (location.hash === "#qbtest") renderQuiz(); else location.hash = "#qbtest";
     }).catch(function () { loading(false); alert("ما گدرنا نبدي الاختبار، جرب مرة ثانية."); });
   }
@@ -1816,7 +1820,7 @@
         '<section class="card qb-res"><span class="grade-label">نتيجتك</span><div class="grade-big">' + right + " <small>/ " + answered.length + "</small></div>" + (answered.length < n ? '<p class="note">جاوبت ' + answered.length + " من " + n + " سؤال</p>" : "") +
         '<div class="bar"><i style="width:' + pc + '%"></i></div><p class="note">' +
         (pc === 100 ? "كلها صح، عاشت إيدك" : pc >= 80 ? "زين جداً، راجع الغلط تحت" : pc >= 50 ? "مو بطال، راجع الأسئلة اللي غلطت بيها" : "تحتاج تراجع المحاضرة مرة ثانية") +
-        '</p><div class="qb-nav"><button type="button" class="btn" data-qretry="1">' + (z.wrong ? "أعدها مرة ثانية" : "اختبار جديد") + '</button>' + (z.wrong ? '<a class="btn ghost" href="#qbwrong">أسئلتي الغلط</a>' : answered.length > right ? '<button type="button" class="btn ghost" data-qwrong="1">أعد الأسئلة الغلط</button>' : '<a class="btn ghost" href="#qbank">بنك الأسئلة</a>') + "</div></section>" +
+        '</p><div class="qb-nav"><button type="button" class="btn" data-qretry="1">' + (z.wrong ? "أعدها مرة ثانية" : "اختبار جديد") + '</button>' + (z.wrong ? '<a class="btn ghost" href="#qbwrong/' + qb.wsubj + '">أسئلة المراجعة</a>' : answered.length > right ? '<button type="button" class="btn ghost" data-qwrong="1">أعد الأسئلة الغلط</button>' : '<a class="btn ghost" href="#qbank">بنك الأسئلة</a>') + "</div></section>" +
         answered.map(function (q, k) { return qCard(q, k, true); }).join("");
       window.scrollTo(0, 0); return;
     }
