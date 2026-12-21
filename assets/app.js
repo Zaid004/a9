@@ -1689,7 +1689,7 @@
       $("qb-mist").href = "#qbwrong/" + subj;
       $("qb-mist").innerHTML = '<span>للمراجعة: ' + sm + (sm === 1 ? " سؤال" : " أسئلة") + ' غلطت بيها</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
       if (!subj) {
-        $("qb-back").href = "#"; $("qb-title").textContent = "بنك الأسئلة"; $("qb-sub").textContent = "اختار المادة";
+        $("qb-back").href = "#"; $("qb-title").textContent = "بنك الأسئلة"; $("qb-sub").textContent = "اختار المادة"; $("qb-sub").hidden = false;
         $("qb-list").className = "qb-subjs";
         $("qb-list").innerHTML = QB_SUBJ.map(function (x) {
           var mine = ls.filter(function (l) { return l.subject === x[0]; }), n = mine.reduce(function (a, l) { return a + l.n; }, 0);
@@ -1701,7 +1701,7 @@
         return;
       }
       var sname = (QB_SUBJ.filter(function (x) { return x[0] === subj; })[0] || [subj, subj])[1];
-      $("qb-back").href = "#qbank"; $("qb-title").textContent = sname; $("qb-sub").textContent = "حدد المحاضرات اللي تريد تختبر بيها. الأسئلة والاختيارات تنخلط كل مرة.";
+      $("qb-back").href = "#qbank"; $("qb-title").textContent = sname; $("qb-sub").textContent = ""; $("qb-sub").hidden = true;
       $("qb-admin").hidden = true;
       $("qb-list").className = "qb-list";
       var mine = ls.filter(function (l) { return l.subject === subj; });
