@@ -1022,7 +1022,8 @@
     if (h === "exam") { show("exam"); openExam(); return; }
     if (h === "examlist") { show("examlist"); openSlots(); return; }
     if (h === "finals") { show("finals"); renderFinals(); return; }
-    if (h === "qbank") { show("qbank"); openQbank(); return; }
+    if (h === "qbank") { show("qbank"); openQbank(parts[1] || ""); return; }
+    if (h === "qbwrong") { show("qbquiz"); openMistakes(); return; }
     if (h.indexOf("qb-") === 0) { show("qbquiz"); openQuiz(Number(h.slice(3))); return; }
     if (h !== "xoplay") stopXoPoll();
     if (h !== "wall" && h !== "wallplay" && h !== "walls" && window.A9W) window.A9W.stop();
@@ -1674,18 +1675,57 @@
       if (n) $("qb-mini").textContent = n + " سؤال · " + ls.length + (ls.length === 1 ? " محاضرة" : " محاضرات");
     }).catch(function () {});
   }
-  function openQbank() {
+  var QB_SUBJ = [["gyn", "النسائية والتوليد"], ["ortho", "الكسور"], ["eye", "العيون"], ["ent", "الأنف والأذن والحنجرة"]];
+  function openQbank(subj) {
     loading(true);
-    loadQbLectures().then(function (ls) {
+    Promise.all([loadQbLectures(), rpc("a9_qb_mistakes", { p_token: getToken() }).catch(function () { return []; })]).then(function (res) {
       loading(false);
-      $("qb-list").innerHTML = ls.length ? ls.map(function (l) {
-        var st = l.tries ? 'آخر نتيجة <bdi dir="ltr">' + l.last + "/" + l.n + '</bdi> · أعلى <bdi dir="ltr">' + l.best + "/" + l.n + "</bdi> · " + l.tries + (l.tries === 1 ? " محاولة" : " محاولات") : "ما اختبرت بعد";
-        return '<a class="qb-lec" href="#qb-' + l.id + '"><span class="qb-no">' + l.no + '</span><span class="qb-main"><small>' + esc(qbTitle(l)) + "</small><b>" + esc(l.title) + "</b><span>" + l.n + " سؤال · " + st + '</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>';
-      }).join("") : '<p class="note center-text">ماكو أسئلة بعد.</p>';
+      var ls = res[0]; qb.mist = res[1] || [];
       var admin = state.me && state.me.is_admin;
-      $("qb-admin").hidden = !admin;
-      if (admin) loadQbAdmin();
+      $("qb-mist").hidden = !qb.mist.length;
+      $("qb-mist").innerHTML = '<span class="qb-mist-ico">!</span><span class="qb-main"><b>أسئلتك الغلط</b><span>' + qb.mist.length + " سؤال تحتاج تراجعه</span></span>" + '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
+      if (!subj) {
+        $("qb-back").href = "#"; $("qb-title").textContent = "بنك الأسئلة"; $("qb-sub").textContent = "اختار المادة";
+        $("qb-list").className = "qb-subjs";
+        $("qb-list").innerHTML = QB_SUBJ.map(function (x) {
+          var mine = ls.filter(function (l) { return l.subject === x[0]; }), n = mine.reduce(function (a, l) { return a + l.n; }, 0);
+          var inner = '<span class="qb-sname">' + esc(x[1]) + '</span><span class="qb-scount">' + (mine.length ? mine.length + (mine.length === 1 ? " محاضرة" : " محاضرات") + " · " + n + " سؤال" : "قريباً") + "</span>";
+          return mine.length ? '<a class="qb-subj ' + x[0] + '" href="#qbank/' + x[0] + '">' + inner + "</a>" : '<div class="qb-subj soon ' + x[0] + '">' + inner + "</div>";
+        }).join("");
+        $("qb-admin").hidden = !admin;
+        if (admin) loadQbAdmin();
+        return;
+      }
+      var sname = (QB_SUBJ.filter(function (x) { return x[0] === subj; })[0] || [subj, subj])[1];
+      $("qb-back").href = "#qbank"; $("qb-title").textContent = sname; $("qb-sub").textContent = "اختار المحاضرة. الأجوبة والشرح تطلع بعد ما تسلّم.";
+      $("qb-admin").hidden = true;
+      $("qb-list").className = "qb-list";
+      var mine = ls.filter(function (l) { return l.subject === subj; });
+      $("qb-list").innerHTML = mine.length ? mine.map(function (l) {
+        var st = l.tries ? 'آخر نتيجة <bdi dir="ltr">' + l.last + "/" + l.n + '</bdi> · أعلى <bdi dir="ltr">' + l.best + "/" + l.n + "</bdi> · " + l.tries + (l.tries === 1 ? " محاولة" : " محاولات") : "ما اختبرت بعد";
+        return '<a class="qb-lec" href="#qb-' + l.id + '"><span class="qb-no">' + l.no + '</span><span class="qb-main"><small>المحاضرة ' + l.no + "</small><b>" + esc(l.title) + "</b><span>" + l.n + " سؤال · " + st + '</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>';
+      }).join("") : '<p class="note center-text">ماكو محاضرات بهالمادة بعد.</p>';
     }).catch(function () { loading(false); $("qb-list").innerHTML = '<p class="error">ما گدرنا نجيب بنك الأسئلة.</p>'; });
+  }
+  function statLine(st) {
+    if (!st || !st.n) return '<div class="qb-stat">إنت أول واحد يجاوب هالسؤال</div>';
+    var pc = Math.round(st.ok / st.n * 100);
+    return '<div class="qb-stat"><span>جاوبه صح <b>' + pc + "%</b> من الطلاب</span><small>(" + st.n + (st.n === 1 ? " جواب" : " أجوبة") + ')</small><i style="--p:' + pc + '%"></i></div>';
+  }
+  function openMistakes() {
+    $("qbq-back").href = "#qbank"; qb.quiz = null;
+    loading(true);
+    rpc("a9_qb_mistakes", { p_token: getToken() }).then(function (ms) {
+      loading(false); ms = ms || [];
+      $("qb-quiz").innerHTML = '<h1 class="qb-h">أسئلتك الغلط</h1><p class="sub">كل سؤال آخر مرة جاوبته غلط. من تجاوبه صح بالاختبار ينشال من هنا.</p>' +
+        (ms.length ? ms.map(function (q, k) {
+          var lec = q.lecture;
+          return '<section class="card qb-q rev bad"><div class="qb-src"><span class="tag soft">' + esc(qbTitle(lec)) + "</span>" + srcTag(q.source) + '</div><p class="qb-stem" dir="ltr">' + esc(q.stem) + '</p><div class="qb-opts" dir="ltr">' +
+            q.options.map(function (o, j) { return '<div class="qb-opt' + (j === q.answer ? " right" : j === q.chosen ? " wrong" : "") + '"><b>' + L[j] + "</b><span>" + esc(o) + "</span></div>"; }).join("") + "</div>" + statLine(q.stat) +
+            '<div class="qb-exp"><p dir="ltr">' + esc(q.explain_en || "") + "</p>" + (q.explain_ar ? "<p>" + esc(q.explain_ar) + "</p>" : "") + (q.note ? '<p class="qb-note">' + esc(q.note) + "</p>" : "") + "</div>" +
+            '<a class="btn ghost qb-redo" href="#qb-' + lec.id + '">أعد اختبار المحاضرة</a></section>';
+        }).join("") : '<p class="note center-text">ماكو أسئلة غلط، عاشت إيدك.</p>');
+    }).catch(function () { loading(false); $("qb-quiz").innerHTML = '<p class="error">ما گدرنا نجيب أسئلتك.</p>'; });
   }
   function loadQbAdmin() {
     rpc("a9_admin_qb_results", { p_token: getToken() }).then(function (r) { if (r && r.ok) { qb.admin = r; renderQbAdmin(); } }).catch(function () {});
@@ -1718,32 +1758,37 @@
     rpc("a9_qb_quiz", { p_token: getToken(), p_lecture: id }).then(function (r) {
       loading(false);
       if (!r || !r.lecture || !r.questions.length) { $("qb-quiz").innerHTML = '<p class="error">ما لگينا هالمحاضرة.</p>'; return; }
-      qb.quiz = r; renderQuiz();
+      qb.quiz = r; $("qbq-back").href = "#qbank/" + r.lecture.subject; renderQuiz();
     }).catch(function () { loading(false); $("qb-quiz").innerHTML = '<p class="error">ما گدرنا نجيب الأسئلة.</p>'; });
   }
-  function srcTag(s) { return s === "wizari" ? '<span class="tag gold">وزاري</span>' : '<span class="tag soft">سنين سابقة</span>'; }
+  function srcTag(s) { return s === "past" ? '<span class="tag soft">سنين سابقة</span>' : ""; }
   function renderQuiz() {
     var z = qb.quiz, qs = z.questions, n = qs.length, head = '<h1 class="qb-h">' + esc(z.lecture.title) + '</h1><p class="sub">' + esc(qbTitle(z.lecture)) + "</p>";
     if (qb.review) return renderReview(head);
-    var q = qs[qb.i], done = Object.keys(qb.ans).length;
+    var q = qs[qb.i], done = Object.keys(qb.ans).length, ch = qb.ans[q.id], got = ch != null;
+    var right = qs.filter(function (x) { return qb.ans[x.id] === x.answer; }).length;
     $("qb-quiz").innerHTML = head +
-      '<div class="qb-prog"><span>سؤال ' + (qb.i + 1) + " من " + n + "</span><span>جاوبت " + done + '</span></div><div class="bar"><i style="width:' + Math.round((qb.i + 1) / n * 100) + '%"></i></div>' +
-      '<section class="card qb-q"><div class="qb-src">' + srcTag(q.source) + '</div><p class="qb-stem" dir="ltr">' + esc(q.stem) + '</p><div class="qb-opts" dir="ltr">' +
-      q.options.map(function (o, k) { return '<button type="button" class="qb-opt' + (qb.ans[q.id] === k ? " on" : "") + '" data-qopt="' + k + '"><b>' + L[k] + "</b><span>" + esc(o) + "</span></button>"; }).join("") + "</div></section>" +
+      '<div class="qb-prog"><span>سؤال ' + (qb.i + 1) + " من " + n + "</span><span>صح " + right + " من " + done + '</span></div><div class="bar"><i style="width:' + Math.round((qb.i + 1) / n * 100) + '%"></i></div>' +
+      '<section class="card qb-q' + (got ? " rev " + (ch === q.answer ? "ok" : "bad") : "") + '"><div class="qb-src">' + srcTag(q.source) + (got ? '<span class="tag ' + (ch === q.answer ? "preg" : "exam") + '">' + (ch === q.answer ? "صح" : "غلط") + "</span>" : "") + '</div><p class="qb-stem" dir="ltr">' + esc(q.stem) + '</p><div class="qb-opts" dir="ltr">' +
+      q.options.map(function (o, k) {
+        var cls = got ? (k === q.answer ? " right" : k === ch ? " wrong" : " dim") : "";
+        return '<button type="button" class="qb-opt' + cls + '" data-qopt="' + k + '"' + (got ? " disabled" : "") + "><b>" + L[k] + "</b><span>" + esc(o) + "</span></button>";
+      }).join("") + "</div>" +
+      (got ? statLine(q.stat) + '<div class="qb-exp"><p dir="ltr">' + esc(q.explain_en || "") + "</p>" + (q.explain_ar ? "<p>" + esc(q.explain_ar) + "</p>" : "") + (q.note ? '<p class="qb-note">' + esc(q.note) + "</p>" : "") + "</div>" : "") + "</section>" +
       '<div class="qb-nav"><button type="button" class="btn ghost" data-qnav="-1"' + (qb.i === 0 ? " disabled" : "") + ">السابق</button>" +
-      (qb.i < n - 1 ? '<button type="button" class="btn" data-qnav="1">التالي</button>' : '<button type="button" class="btn" data-qsubmit="1">سلّم الاختبار</button>') + "</div>" +
-      '<div class="qb-dots">' + qs.map(function (x, k) { return '<button type="button" class="' + (k === qb.i ? "cur " : "") + (qb.ans[x.id] != null ? "ok" : "") + '" data-qgo="' + k + '">' + (k + 1) + "</button>"; }).join("") + "</div>";
+      (qb.i < n - 1 ? '<button type="button" class="btn" data-qnav="1">التالي</button>' : '<button type="button" class="btn" data-qsubmit="1">شوف النتيجة</button>') + "</div>" +
+      '<div class="qb-dots">' + qs.map(function (x, k) { var a = qb.ans[x.id]; return '<button type="button" class="' + (k === qb.i ? "cur " : "") + (a == null ? "" : a === x.answer ? "good" : "bad") + '" data-qgo="' + k + '">' + (k + 1) + "</button>"; }).join("") + "</div>";
   }
   function renderReview(head) {
     var z = qb.quiz, r = qb.review, byId = {}; r.review.forEach(function (x) { byId[x.id] = x; });
     var pc = Math.round(r.score / r.total * 100);
     $("qb-quiz").innerHTML = head +
       '<section class="card qb-res"><span class="grade-label">نتيجتك</span><div class="grade-big">' + r.score + " <small>/ " + r.total + '</small></div><div class="bar"><i style="width:' + pc + '%"></i></div><p class="note">' +
-      (pc === 100 ? "كلها صح، عاشت إيدك" : pc >= 80 ? "زين جداً، راجع الغلط تحت" : pc >= 50 ? "مو بطال، راجع الأسئلة اللي غلطت بيها" : "تحتاج تراجع المحاضرة مرة ثانية") + '</p><div class="qb-nav"><button type="button" class="btn" data-qretry="1">أعد الاختبار</button><a class="btn ghost" href="#qbank">بنك الأسئلة</a></div></section>' +
+      (pc === 100 ? "كلها صح، عاشت إيدك" : pc >= 80 ? "زين جداً، راجع الغلط تحت" : pc >= 50 ? "مو بطال، راجع الأسئلة اللي غلطت بيها" : "تحتاج تراجع المحاضرة مرة ثانية") + '</p><div class="qb-nav"><button type="button" class="btn" data-qretry="1">أعد الاختبار</button><a class="btn ghost" href="#qbwrong">أسئلتي الغلط</a></div></section>' +
       z.questions.map(function (q, k) {
         var v = byId[q.id], ok = v.chosen === v.answer;
         return '<section class="card qb-q rev ' + (ok ? "ok" : "bad") + '"><div class="qb-src">' + srcTag(q.source) + '<span class="tag ' + (ok ? "preg" : "exam") + '">' + (ok ? "صح" : v.chosen == null ? "ما جاوبت" : "غلط") + '</span></div><p class="qb-stem" dir="ltr">' + (k + 1) + ". " + esc(q.stem) + '</p><div class="qb-opts" dir="ltr">' +
-          q.options.map(function (o, j) { return '<div class="qb-opt' + (j === v.answer ? " right" : j === v.chosen ? " wrong" : "") + '"><b>' + L[j] + "</b><span>" + esc(o) + "</span></div>"; }).join("") + "</div>" +
+          q.options.map(function (o, j) { return '<div class="qb-opt' + (j === v.answer ? " right" : j === v.chosen ? " wrong" : "") + '"><b>' + L[j] + "</b><span>" + esc(o) + "</span></div>"; }).join("") + "</div>" + statLine(v.stat) +
           '<div class="qb-exp"><p dir="ltr">' + esc(v.explain_en || "") + "</p>" + (v.explain_ar ? "<p>" + esc(v.explain_ar) + "</p>" : "") + (v.note ? '<p class="qb-note">' + esc(v.note) + "</p>" : "") + "</div></section>";
       }).join("");
     window.scrollTo(0, 0);
@@ -1751,7 +1796,7 @@
   function onQuizClick(e) {
     var b = e.target.closest("button"); if (!b || !qb.quiz) return;
     var qs = qb.quiz.questions;
-    if (b.dataset.qopt != null) { qb.ans[qs[qb.i].id] = Number(b.dataset.qopt); renderQuiz(); }
+    if (b.dataset.qopt != null) { if (qb.ans[qs[qb.i].id] == null) { qb.ans[qs[qb.i].id] = Number(b.dataset.qopt); renderQuiz(); } }
     else if (b.dataset.qnav) { qb.i = Math.max(0, Math.min(qs.length - 1, qb.i + Number(b.dataset.qnav))); renderQuiz(); window.scrollTo(0, 0); }
     else if (b.dataset.qgo != null) { qb.i = Number(b.dataset.qgo); renderQuiz(); }
     else if (b.dataset.qretry) { openQuiz(qb.quiz.lecture.id); }
