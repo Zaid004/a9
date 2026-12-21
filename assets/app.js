@@ -1724,7 +1724,8 @@
     loading(true);
     rpc("a9_qb_mistakes", { p_token: getToken() }).then(function (ms) {
       loading(false); ms = ms || [];
-      $("qb-quiz").innerHTML = '<h1 class="qb-h">أسئلتك الغلط</h1><p class="sub">كل سؤال آخر مرة جاوبته غلط. من تجاوبه صح بالاختبار ينشال من هنا.</p>' +
+      $("qb-quiz").innerHTML = '<h1 class="qb-h">أسئلتك الغلط</h1><p class="sub">كل سؤال آخر مرة جاوبته غلط. من تجاوبه صح ينشال من هنا.</p>' +
+        (ms.length ? '<button type="button" class="btn qb-wrongbtn" data-qwrong="1">اختبرني بس بهالأسئلة · ' + ms.length + " سؤال</button>" : "") +
         (ms.length ? ms.map(function (q, k) {
           var lec = q.lecture;
           return '<section class="card qb-q rev bad"><div class="qb-src"><span class="tag soft">' + esc(qbTitle(lec)) + "</span>" + srcTag(q.source) + '</div><p class="qb-stem" dir="ltr">' + esc(q.stem) + '</p><div class="qb-opts" dir="ltr">' +
@@ -1775,15 +1776,19 @@
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function startQuiz(ids) {
     if (!ids.length) return;
+    beginQuiz(rpc("a9_qb_start", { p_token: getToken(), p_lectures: ids }), ids);
+  }
+  function startWrong() { beginQuiz(rpc("a9_qb_start_wrong", { p_token: getToken() }), null); }
+  function beginQuiz(call, ids) {
     loading(true);
-    rpc("a9_qb_start", { p_token: getToken(), p_lectures: ids }).then(function (r) {
+    call.then(function (r) {
       loading(false);
-      if (!r || !r.ok) { $("qb-quiz").innerHTML = '<p class="error">ما لگينا أسئلة بهالمحاضرات.</p>'; show("qbquiz"); return; }
+      if (!r || !r.ok) { alert(r && r.error === "no_mistakes" ? "ماكو أسئلة غلط، عاشت إيدك." : "ما لگينا أسئلة."); return; }
       r.questions.forEach(function (q) { q.perm = shuffle(q.options.map(function (_, k) { return k; })); });
       var lecs = {}; r.lectures.forEach(function (l) { lecs[l.id] = l; });
-      qb.quiz = { attempt: r.attempt, lectures: r.lectures, lecs: lecs, questions: r.questions, ids: ids };
+      qb.quiz = { attempt: r.attempt, lectures: r.lectures, lecs: lecs, questions: r.questions, ids: ids, wrong: !!r.only_wrong };
       qb.res = {}; qb.i = 0; qb.done = false; qb.busy = false; qb.lectures = null;
-      $("qbq-back").href = "#qbank/" + r.lectures[0].subject;
+      $("qbq-back").href = r.only_wrong ? "#qbwrong" : "#qbank/" + r.lectures[0].subject;
       if (location.hash === "#qbtest") renderQuiz(); else location.hash = "#qbtest";
     }).catch(function () { loading(false); alert("ما گدرنا نبدي الاختبار، جرب مرة ثانية."); });
   }
@@ -1791,7 +1796,7 @@
   function expHtml(v) { return '<div class="qb-exp"><p dir="ltr">' + esc(v.explain_en || "") + "</p>" + (v.explain_ar ? "<p>" + esc(v.explain_ar) + "</p>" : "") + (v.note ? '<p class="qb-note">' + esc(v.note) + "</p>" : "") + "</div>"; }
   function quizHead() {
     var z = qb.quiz, ls = z.lectures;
-    return '<h1 class="qb-h">' + (ls.length === 1 ? esc(ls[0].title) : "اختبار " + ls.length + " محاضرات") + '</h1><p class="sub">' + ls.map(function (l) { return esc(qbTitle(l)); }).join(" · ") + "</p>";
+    return '<h1 class="qb-h">' + (z.wrong ? "إعادة الأسئلة الغلط" : ls.length === 1 ? esc(ls[0].title) : "اختبار " + ls.length + " محاضرات") + '</h1><p class="sub">' + ls.map(function (l) { return esc(qbTitle(l)); }).join(" · ") + "</p>";
   }
   function qCard(q, k, review) {
     var v = qb.res[q.id], got = !!v, multi = qb.quiz.lectures.length > 1;
@@ -1811,7 +1816,7 @@
         '<section class="card qb-res"><span class="grade-label">نتيجتك</span><div class="grade-big">' + right + " <small>/ " + answered.length + "</small></div>" + (answered.length < n ? '<p class="note">جاوبت ' + answered.length + " من " + n + " سؤال</p>" : "") +
         '<div class="bar"><i style="width:' + pc + '%"></i></div><p class="note">' +
         (pc === 100 ? "كلها صح، عاشت إيدك" : pc >= 80 ? "زين جداً، راجع الغلط تحت" : pc >= 50 ? "مو بطال، راجع الأسئلة اللي غلطت بيها" : "تحتاج تراجع المحاضرة مرة ثانية") +
-        '</p><div class="qb-nav"><button type="button" class="btn" data-qretry="1">اختبار جديد</button><a class="btn ghost" href="#qbwrong">أسئلتي الغلط</a></div></section>' +
+        '</p><div class="qb-nav"><button type="button" class="btn" data-qretry="1">' + (z.wrong ? "أعدها مرة ثانية" : "اختبار جديد") + '</button>' + (z.wrong ? '<a class="btn ghost" href="#qbwrong">أسئلتي الغلط</a>' : answered.length > right ? '<button type="button" class="btn ghost" data-qwrong="1">أعد الأسئلة الغلط</button>' : '<a class="btn ghost" href="#qbank">بنك الأسئلة</a>') + "</div></section>" +
         answered.map(function (q, k) { return qCard(q, k, true); }).join("");
       window.scrollTo(0, 0); return;
     }
@@ -1825,7 +1830,7 @@
       (answered.length && qb.i < n - 1 ? '<button type="button" class="link-btn qb-end" data-qfinish="1">أنهي الاختبار هنا</button>' : "");
   }
   function onQuizClick(e) {
-    var b = e.target.closest("button"); if (!b || !qb.quiz) return;
+    var b = e.target.closest("button"); if (b && b.dataset.qwrong) { startWrong(); return; } if (!b || !qb.quiz) return;
     var qs = qb.quiz.questions;
     if (b.dataset.qopt != null) {
       var q = qs[qb.i]; if (qb.res[q.id] || qb.busy) return;
@@ -1838,7 +1843,8 @@
     }
     else if (b.dataset.qnav) { qb.i = Math.max(0, Math.min(qs.length - 1, qb.i + Number(b.dataset.qnav))); renderQuiz(); window.scrollTo(0, 0); }
     else if (b.dataset.qgo != null) { qb.i = Number(b.dataset.qgo); renderQuiz(); }
-    else if (b.dataset.qretry) { startQuiz(qb.quiz.ids); }
+    else if (b.dataset.qretry) { if (qb.quiz.wrong) startWrong(); else startQuiz(qb.quiz.ids); }
+    else if (b.dataset.qwrong) { startWrong(); }
     else if (b.dataset.qfinish) {
       var left = qs.filter(function (x) { return !qb.res[x.id]; }).length;
       if (left && !confirm("بقت " + left + " أسئلة ما جاوبتها. تنهي الاختبار؟ (اللي جاوبته محفوظ)")) return;
