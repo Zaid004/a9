@@ -83,6 +83,7 @@
     var me = A().state.me;
     if (st.owner !== (me && me.id)) { st.owner = me && me.id; pending = {}; }
     readCache(); defaultNote(); render();
+    adminView();
     A().rpc("a9_lec_checks", { p_token: A().getToken() }).then(function (r) {
       // الصحات اللي بعدها ما وصلت للسيرفر تبقى مثل ما هي على الجهاز، والباقي ناخذه من السيرفر
       var keep = {};
@@ -94,6 +95,35 @@
     }).catch(function () {
       note("ما گدرنا نجيب صحاتك من السيرفر هسه، هاي المحفوظة على هذا الجهاز.", true);
     });
+  }
+
+  // للأدمن: صحات كل الطلاب
+  function adminView() {
+    var me = A().state.me, box = $("lec-admin");
+    box.hidden = !(me && me.is_admin); if (box.hidden) return;
+    $("lec-asub").textContent = "نجيب الصحات...";
+    A().rpc("a9_admin_lec_checks", { p_token: A().getToken() }).then(function (r) {
+      if (!r || !r.ok) throw new Error("x");
+      var rows = r.students.map(function (s) {
+        var set = {}; s.items.forEach(function (k) { set[k] = 1; });
+        var c = {}; ORDER.forEach(function (x) { c[x] = SUBJ[x].list.filter(function (_, i) { return set[x + (i + 1)]; }).length; });
+        return { s: s, set: set, c: c, all: s.items.length };
+      }).sort(function (a, b) { return b.all - a.all || (b.s.last || "").localeCompare(a.s.last || ""); });
+      var started = rows.filter(function (x) { return x.all; }).length;
+      $("lec-asub").textContent = started + " من " + rows.length + " طالب بدوا يصححون";
+      $("lec-alist").innerHTML = rows.map(function (x) {
+        var pc = Math.round(x.all / TOTAL * 100);
+        var head = '<summary><span class="lec-aname">' + A().esc(x.s.name) + '</span><span class="lec-anum">' + x.all + " من " + TOTAL + "</span>" +
+          '<span class="lec-abar"><i style="width:' + pc + '%"></i></span>' +
+          '<span class="lec-asplit" dir="ltr">Obs ' + x.c.o + "/" + O.length + " · Gyn " + x.c.g + "/" + G.length + " · Videos " + x.c.v + "/" + V.length + "</span></summary>";
+        if (!x.all) return '<div class="lec-astu none">' + head.replace("<summary>", '<div class="lec-asum">').replace("</summary>", "</div>") + "</div>";
+        var body = ORDER.map(function (k) {
+          var done = SUBJ[k].list.map(function (t, i) { return x.set[k + (i + 1)] ? '<li dir="ltr"><b>' + (i + 1) + "</b> " + A().esc(t) + "</li>" : ""; }).join("");
+          return done ? "<h4>" + SUBJ[k].label + "</h4><ul>" + done + "</ul>" : "";
+        }).join("");
+        return '<details class="lec-astu">' + head + '<div class="lec-adone">' + body + "</div></details>";
+      }).join("");
+    }).catch(function () { $("lec-asub").textContent = "ما گدرنا نجيب صحات الطلاب."; });
   }
 
   function mini() {
