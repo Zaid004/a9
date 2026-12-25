@@ -1710,7 +1710,7 @@
       qb.subj = subj;
       var parts = mine.map(qbPart).filter(function (x, i, a) { return a.indexOf(x) === i; }).length;
       if (!qb.pick || qb.pickSubj !== subj) { qb.pick = {}; qb.pickSubj = subj; }
-      $("qb-list").innerHTML = mine.length ? (mine.length > 1 ? '<div class="qb-pickall"><button type="button" class="small-btn" data-qball="1">حدد الكل</button><button type="button" class="small-btn" data-qball="0">شيل التحديد</button></div>' : "") +
+      $("qb-list").innerHTML = mine.length ? hyCard(mine) + (mine.length > 1 ? '<div class="qb-pickall"><button type="button" class="small-btn" data-qball="1">حدد الكل</button><button type="button" class="small-btn" data-qball="0">شيل التحديد</button></div>' : "") +
         mine.map(function (l, k) {
           var head = parts > 1 && (!k || qbPart(mine[k - 1]) !== qbPart(l)) ? '<h3 class="qb-part">' + esc(SUBJ_AR[qbPart(l)] || l.subject) + "</h3>" : "";
           var st = l.done ? 'جاوبت <bdi dir="ltr">' + l.done + "/" + l.n + '</bdi> · صح <bdi dir="ltr">' + l.ok + "</bdi>" : "ما اختبرت بعد";
@@ -1719,6 +1719,20 @@
         : '<p class="note center-text">ماكو محاضرات بهالمادة بعد.</p>';
       qbStartLabel();
     }).catch(function () { loading(false); $("qb-list").innerHTML = '<p class="error">ما گدرنا نجيب بنك الأسئلة.</p>'; });
+  }
+  function hyCard(mine) {
+    var sum = function (f, ls) { return ls.reduce(function (a, l) { return a + (l[f] || 0); }, 0); };
+    var all = sum("hy", mine); if (!all) return "";
+    var gyn = mine.filter(function (l) { return l.part === "gyn"; }), obs = mine.filter(function (l) { return l.part === "obs" || l.part === "vid"; });
+    var done = sum("hy_done", mine), pc = Math.round(done / all * 100);
+    var chip = function (part, label, ls) { var n = sum("hy", ls); return n ? '<button type="button" class="qb-hychip" data-qhy="' + part + '">' + label + ' <bdi dir="ltr">' + n + "</bdi></button>" : ""; };
+    return '<section class="qb-hy"><div class="qb-hyhead"><b>الأسئلة الأهم</b><span>أسئلة امتحانات بغداد والأسئلة المكررة بأكثر من مصدر. خلصها قبل البقية.</span></div>' +
+      '<div class="qb-hybar"><i style="width:' + pc + '%"></i></div><div class="qb-hyprog">مريت على <bdi dir="ltr">' + done + "/" + all + "</bdi></div>" +
+      '<div class="qb-hychips">' + chip("all", "الكل", mine) + (gyn.length && obs.length ? chip("gyn", "النسائية", gyn) + chip("obs", "التوليد", obs) : "") + "</div></section>";
+  }
+  function startHy(part) {
+    qb.hypart = part;
+    beginQuiz(rpc("a9_qb_start_hy", { p_token: getToken(), p_subject: qb.subj, p_part: part === "all" ? null : part }), null);
   }
   function statLine(st) {
     if (!st || !st.n) return '<div class="qb-stat">إنت أول واحد يجاوب هالسؤال</div>';
@@ -1778,6 +1792,7 @@
     var b = e.target.closest("button"); if (!b) return;
     if (b.dataset.qlec) { var id = Number(b.dataset.qlec); qb.pick[id] = !qb.pick[id]; b.classList.toggle("on", qb.pick[id]); qbStartLabel(); }
     else if (b.dataset.qball != null) { var on = b.dataset.qball === "1"; document.querySelectorAll("#qb-list .qb-lec.pick").forEach(function (x) { qb.pick[Number(x.dataset.qlec)] = on; x.classList.toggle("on", on); }); qbStartLabel(); }
+    else if (b.dataset.qhy) { startHy(b.dataset.qhy); }
     else if (b.dataset.qstart) { startQuiz(Object.keys(qb.pick).filter(function (k) { return qb.pick[k]; }).map(Number)); }
   }
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -1793,7 +1808,7 @@
       if (!r || !r.ok) { alert(r && r.error === "no_mistakes" ? "ماكو أسئلة غلط، عاشت إيدك." : "ما لگينا أسئلة."); return; }
       r.questions.forEach(function (q) { q.perm = shuffle(q.options.map(function (_, k) { return k; })); });
       var lecs = {}; r.lectures.forEach(function (l) { lecs[l.id] = l; });
-      qb.quiz = { attempt: r.attempt, lectures: r.lectures, lecs: lecs, questions: r.questions, ids: ids, wrong: !!r.only_wrong };
+      qb.quiz = { attempt: r.attempt, lectures: r.lectures, lecs: lecs, questions: r.questions, ids: ids, wrong: !!r.only_wrong, hy: !!r.hy };
       qb.res = {}; qb.i = 0; qb.done = false; qb.busy = false; qb.lectures = null;
       qb.wsubj = r.lectures[0].subject;
       $("qbq-back").href = r.only_wrong ? "#qbwrong/" + qb.wsubj : "#qbank/" + qb.wsubj;
@@ -1810,7 +1825,7 @@
   function expHtml(v) { return '<div class="qb-exp"><p dir="ltr">' + esc(v.explain_en || "") + "</p>" + (v.explain_ar ? "<p>" + esc(v.explain_ar) + "</p>" : "") + (v.note ? '<p class="qb-note">' + esc(v.note) + "</p>" : "") + "</div>"; }
   function quizHead() {
     var z = qb.quiz, ls = z.lectures;
-    return '<h1 class="qb-h">' + (z.wrong ? "إعادة الأسئلة الغلط" : ls.length === 1 ? esc(ls[0].title) : "اختبار " + ls.length + " محاضرات") + '</h1><p class="sub">' + ls.map(function (l) { return esc(qbTitle(l)); }).join(" · ") + "</p>";
+    return '<h1 class="qb-h">' + (z.hy ? "الأسئلة الأهم" : z.wrong ? "إعادة الأسئلة الغلط" : ls.length === 1 ? esc(ls[0].title) : "اختبار " + ls.length + " محاضرات") + '</h1><p class="sub">' + (z.hy ? z.questions.length + " سؤال من امتحانات بغداد والأسئلة المكررة، من " + ls.length + " محاضرة" : ls.map(function (l) { return esc(qbTitle(l)); }).join(" · ")) + "</p>";
   }
   function qCard(q, k, review) {
     var v = qb.res[q.id], got = !!v, multi = qb.quiz.lectures.length > 1;
@@ -1857,7 +1872,7 @@
     }
     else if (b.dataset.qnav) { qb.i = Math.max(0, Math.min(qs.length - 1, qb.i + Number(b.dataset.qnav))); renderQuiz(); window.scrollTo(0, 0); }
     else if (b.dataset.qgo != null) { qb.i = Number(b.dataset.qgo); renderQuiz(); }
-    else if (b.dataset.qretry) { if (qb.quiz.wrong) startWrong(); else startQuiz(qb.quiz.ids); }
+    else if (b.dataset.qretry) { if (qb.quiz.hy) startHy(qb.hypart || "all"); else if (qb.quiz.wrong) startWrong(); else startQuiz(qb.quiz.ids); }
     else if (b.dataset.qwrong) { startWrong(); }
     else if (b.dataset.qfinish) {
       var left = qs.filter(function (x) { return !qb.res[x.id]; }).length;

@@ -1698,3 +1698,13 @@ textarea.tg-text { resize: vertical; min-height: 160px; }
 .lec-row input:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 .lec-note { margin-top: 14px; }
 .lec-note.bad { color: var(--exam); font-weight: 700; }
+/* بنك الأسئلة: الأسئلة الأهم */
+.qb-hy { margin-bottom: 12px; padding: 14px; border-radius: 18px; background: linear-gradient(135deg, #fff7e6, #fdecc8); border: 1px solid #f3c969; color: #5b3a00; }
+.qb-hyhead b { display: block; font-size: 1.05rem; }
+.qb-hyhead span { display: block; margin-top: 2px; font-size: .84rem; color: #7a5200; }
+.qb-hybar { margin-top: 10px; height: 6px; border-radius: 99px; background: rgba(122, 82, 0, .15); overflow: hidden; }
+.qb-hybar i { display: block; height: 100%; background: #b7791f; border-radius: 99px; }
+.qb-hyprog { margin-top: 4px; font-size: .78rem; color: #7a5200; }
+.qb-hychips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.qb-hychip { font: inherit; font-weight: 800; font-size: .88rem; padding: 8px 14px; border-radius: 12px; border: 0; background: #b7791f; color: #fff; cursor: pointer; }
+.qb-hychip:nth-child(n+2) { background: #fff; color: #7a5200; border: 1px solid #e3b04b; }
