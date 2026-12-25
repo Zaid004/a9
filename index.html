@@ -116,6 +116,12 @@
       <div class="fh-chips" id="fh-chips"></div>
     </a>
 
+    <a href="#lectures" class="exam-card lec-card">
+      <span class="exam-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8.5l1.5 1.5 3-3M8 15l1.5 1.5 3-3M15 9h1.5M15 15.5h1.5"/></svg></span>
+      <span class="done-main"><b>قائمة محاضرات النسائية</b><span class="done-sub" id="lec-mini">صحح المحاضرات اللي خلصتها قبل النهائي</span></span>
+      <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </a>
+
     <a href="#qbank" class="exam-card qb-card">
       <span class="exam-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M10 8.2a2 2 0 1 1 2.6 1.9c-.6.2-.6.6-.6 1.2M12 13.6v.1"/></svg></span>
       <span class="done-main"><b>بنك الأسئلة</b><span class="done-sub" id="qb-mini">اختبر نفسك بأسئلة كل محاضرة</span></span>
@@ -163,6 +169,22 @@
     <p class="sub">Group A &middot; المرحلة الخامسة</p>
     <section class="card finals-next" id="finals-next"></section>
     <div id="finals-list" class="finals-list"></div>
+  </main>
+
+  <!-- قائمة محاضرات النسائية والتوليد -->
+  <main id="lectures" class="view page narrow" hidden>
+    <a href="#" class="back">رجوع</a>
+    <h1>محاضرات النسائية والتوليد</h1>
+    <p class="sub" id="lec-sub"></p>
+    <div class="lec-tabs" id="lec-tabs" role="tablist">
+      <button type="button" role="tab" data-lec="o">Obstetrics<span></span></button>
+      <button type="button" role="tab" data-lec="g">Gynecology<span></span></button>
+      <button type="button" role="tab" data-lec="v">Videos<span></span></button>
+    </div>
+    <div class="progress"><div class="progress-head" id="lec-head"></div><div class="bar lec-bar"><i id="lec-bar"></i></div></div>
+    <div class="lec-next" id="lec-next"></div>
+    <ol class="lec-list" id="lec-list"></ol>
+    <p class="note lec-note" id="lec-note"></p>
   </main>
 
   <main id="qbank" class="view page narrow" hidden>
@@ -718,6 +740,7 @@
 
   <script src="assets/config.js?v=__V__"></script>
   <script src="assets/gyn.js?v=__V__"></script>
+  <script src="assets/lectures.js?v=__V__"></script>
   <script src="assets/gamechat.js?v=__V__"></script>
   <script src="assets/walls.js?v=__V__"></script>
   <script src="assets/houses.js?v=__V__"></script>
