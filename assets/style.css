@@ -1676,8 +1676,8 @@ textarea.tg-text { resize: vertical; min-height: 160px; }
 .qb-pickall + .qb-part { margin-top: 4px; }
 
 /* ---------- قائمة محاضرات النسائية والتوليد ---------- */
-:root { --lec: #15803d; --lec-soft: #dcf3e2; --lec-weak: #e0a800; --lec-weak-ink: #8a6400; --lec-weak-bg: #fdf3d7; }
-@media (prefers-color-scheme: dark) { :root { --lec: #4ade80; --lec-soft: #15301e; --lec-weak: #f5c400; --lec-weak-ink: #f5c400; --lec-weak-bg: #3a2f10; } }
+:root { --lec: #15803d; }
+@media (prefers-color-scheme: dark) { :root { --lec: #4ade80; } }
 .lec-card { background: linear-gradient(135deg, #831843, #be185d 55%, #f472b6); box-shadow: 0 10px 26px rgba(190,24,93,.25); }
 .lec-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); margin-bottom: 14px; }
 .lec-tabs button { font: inherit; font-weight: 800; font-size: .9rem; padding: 8px 4px; border: 0; border-radius: 10px; background: none; color: var(--muted); cursor: pointer; }
@@ -1685,24 +1685,16 @@ textarea.tg-text { resize: vertical; min-height: 160px; }
 .lec-tabs button.on { background: var(--lec); color: #fff; }
 @media (prefers-color-scheme: dark) { .lec-tabs button.on { color: #0b1120; } }
 .lec-bar > i { background: var(--lec); }
-.lec-next { padding: 12px 14px; border-radius: 16px; background: var(--gyn-bg); color: var(--text); margin-bottom: 12px; }
-.lec-next b { display: block; font-size: .8rem; color: var(--gyn); }
-.lec-next span { display: block; text-align: left; font-weight: 700; }
 .lec-list { list-style: none; margin: 0; padding: 0; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); overflow: hidden; }
 .lec-row { display: flex; align-items: center; border-bottom: 1px solid var(--border); }
 .lec-row:last-child { border-bottom: 0; }
 .lec-row label { flex: 1; display: flex; align-items: center; gap: 10px; padding: 10px 12px; min-height: 52px; cursor: pointer; }
-.lec-row.cur { background: var(--lec-soft); box-shadow: inset -4px 0 0 var(--lec); }
 .lec-n { flex: 0 0 1.8em; font-weight: 800; color: var(--lec); text-align: center; }
 .lec-t { flex: 1; text-align: left; font-size: .92rem; line-height: 1.45; }
 .lec-row.done .lec-t { color: var(--muted); text-decoration: line-through; }
-.lec-row.weak .lec-t { color: var(--lec-weak-ink); text-decoration: none; font-weight: 700; }
 .lec-row input { appearance: none; -webkit-appearance: none; flex: none; width: 28px; height: 28px; margin: 0; border-radius: 8px; border: 2px solid var(--lec); background: var(--surface); display: grid; place-content: center; cursor: pointer; }
 .lec-row input:checked { background: var(--lec); }
 .lec-row input:checked::after { content: ""; width: 8px; height: 14px; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg) translate(-1px, -2px); }
-.lec-row input.lec-w { border-color: var(--lec-weak); margin-inline-end: 12px; }
-.lec-row input.lec-w:checked { background: var(--lec-weak); }
-.lec-row input.lec-w:checked::after { border-color: #3a2c00; }
 .lec-row input:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 .lec-note { margin-top: 14px; }
 .lec-note.bad { color: var(--exam); font-weight: 700; }
