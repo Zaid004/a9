@@ -1726,7 +1726,7 @@
     var gyn = mine.filter(function (l) { return l.part === "gyn"; }), obs = mine.filter(function (l) { return l.part === "obs" || l.part === "vid"; });
     var done = sum("hy_done", mine), pc = Math.round(done / all * 100);
     var chip = function (part, label, ls) { var n = sum("hy", ls); return n ? '<button type="button" class="qb-hychip" data-qhy="' + part + '">' + label + ' <bdi dir="ltr">' + n + "</bdi></button>" : ""; };
-    return '<section class="qb-hy"><div class="qb-hyhead"><b>الأسئلة الأهم</b><span>أسئلة امتحانات بغداد والأسئلة المكررة بأكثر من مصدر. خلصها قبل البقية.</span></div>' +
+    return '<section class="qb-hy"><div class="qb-hyhead"><b>الأسئلة الأهم</b><span>أسئلة امتحانات طب بغداد والأسئلة المكررة بأكثر من مصدر. خلصها قبل البقية.</span></div>' +
       '<div class="qb-hybar"><i style="width:' + pc + '%"></i></div><div class="qb-hyprog">مريت على <bdi dir="ltr">' + done + "/" + all + "</bdi></div>" +
       '<div class="qb-hychips">' + chip("all", "الكل", mine) + (gyn.length && obs.length ? chip("gyn", "النسائية", gyn) + chip("obs", "التوليد", obs) : "") + "</div></section>";
   }
@@ -1818,14 +1818,14 @@
   function srcTag(s) {
     if (!s) return "";
     if (s === "past") return '<span class="tag soft">سنين سابقة</span>';
-    if (/^UoB/.test(s)) return '<span class="tag exam">امتحان بغداد <bdi dir="ltr">' + esc(s.replace(/^UoB\s*/, "")) + "</bdi></span>";
+    if (/^UoB/.test(s)) return '<span class="tag exam">امتحان طب بغداد <bdi dir="ltr">' + esc(s.replace(/^UoB\s*/, "")) + "</bdi></span>";
     var n = s.split(";").filter(function (x) { return x.trim(); }).length;
     return '<span class="tag soft"><bdi dir="ltr">' + esc(s) + "</bdi></span>" + (n > 1 ? '<span class="tag gold">تكرر بـ ' + n + " مصادر</span>" : "");
   }
   function expHtml(v) { return '<div class="qb-exp"><p dir="ltr">' + esc(v.explain_en || "") + "</p>" + (v.explain_ar ? "<p>" + esc(v.explain_ar) + "</p>" : "") + (v.note ? '<p class="qb-note">' + esc(v.note) + "</p>" : "") + "</div>"; }
   function quizHead() {
     var z = qb.quiz, ls = z.lectures;
-    return '<h1 class="qb-h">' + (z.hy ? "الأسئلة الأهم" : z.wrong ? "إعادة الأسئلة الغلط" : ls.length === 1 ? esc(ls[0].title) : "اختبار " + ls.length + " محاضرات") + '</h1><p class="sub">' + (z.hy ? z.questions.length + " سؤال من امتحانات بغداد والأسئلة المكررة، من " + ls.length + " محاضرة" : ls.map(function (l) { return esc(qbTitle(l)); }).join(" · ")) + "</p>";
+    return '<h1 class="qb-h">' + (z.hy ? "الأسئلة الأهم" : z.wrong ? "إعادة الأسئلة الغلط" : ls.length === 1 ? esc(ls[0].title) : "اختبار " + ls.length + " محاضرات") + '</h1><p class="sub">' + (z.hy ? z.questions.length + " سؤال من امتحانات طب بغداد والأسئلة المكررة، من " + ls.length + " محاضرة" : ls.map(function (l) { return esc(qbTitle(l)); }).join(" · ")) + "</p>";
   }
   function qCard(q, k, review) {
     var v = qb.res[q.id], got = !!v, multi = qb.quiz.lectures.length > 1;
