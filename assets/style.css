@@ -1708,3 +1708,20 @@ textarea.tg-text { resize: vertical; min-height: 160px; }
 .qb-hychips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .qb-hychip { font: inherit; font-weight: 800; font-size: .88rem; padding: 8px 14px; border-radius: 12px; border: 0; background: #b7791f; color: #fff; cursor: pointer; }
 .qb-hychip:nth-child(n+2) { background: #fff; color: #7a5200; border: 1px solid #e3b04b; }
+/* قائمة المحاضرات: متابعة الطلاب للأدمن */
+.lec-admin { margin-top: 24px; }
+.lec-admin h2 { margin: 0 0 2px; font-size: 1.15rem; }
+.lec-astu { margin-top: 8px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden; }
+.lec-astu summary, .lec-asum { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 10px 12px; cursor: pointer; list-style: none; }
+.lec-astu summary::-webkit-details-marker { display: none; }
+.lec-astu.none { opacity: .55; }
+.lec-astu.none .lec-asum { cursor: default; }
+.lec-aname { font-weight: 800; font-size: .92rem; }
+.lec-anum { font-weight: 800; font-size: .85rem; color: var(--lec); }
+.lec-abar { grid-column: 1 / -1; height: 5px; border-radius: 99px; background: var(--border); overflow: hidden; }
+.lec-abar i { display: block; height: 100%; background: var(--lec); }
+.lec-asplit { grid-column: 1 / -1; font-size: .75rem; color: var(--muted); text-align: right; }
+.lec-adone { padding: 0 12px 10px; border-top: 1px solid var(--border); }
+.lec-adone h4 { margin: 10px 0 4px; font-size: .85rem; color: var(--lec); text-align: left; }
+.lec-adone ul { margin: 0; padding: 0; list-style: none; font-size: .82rem; line-height: 1.6; text-align: left; }
+.lec-adone b { color: var(--lec); }
