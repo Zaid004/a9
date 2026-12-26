@@ -1760,3 +1760,11 @@ textarea.tg-text { resize: vertical; min-height: 160px; }
 .qb-liverow .nm { flex: 1; }
 .qb-poke { font: inherit; font-weight: 800; font-size: .82rem; padding: 6px 14px; border-radius: 99px; border: 1px solid #16a34a; background: #f0fdf4; color: #166534; cursor: pointer; }
 .qb-poke:disabled { opacity: .6; cursor: default; }
+/* الأسئلة المحفوظة */
+#qb-saved { margin: 0 0 12px; border: 1px solid #fcd34d; background: #fffbeb; color: #92400e; font-size: .92rem; padding: 12px 14px; }
+#qb-saved .chev { stroke: #92400e; }
+.qb-src { flex-wrap: wrap; align-items: center; }
+.qb-save { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 4px; font: inherit; font-size: .75rem; font-weight: 700; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer; }
+.qb-save svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.qb-save.on { border-color: #f59e0b; background: #fffbeb; color: #b45309; }
+.qb-save.on svg { fill: currentColor; }
