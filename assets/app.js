@@ -1559,10 +1559,10 @@
   }
 
   // ---------- midterm results ----------
-  var EXAMS = ["sai", "rot", "mid1"];
-  var GRADE_TABS = { "sai:gyn": "سعي النسائية", "rot:ent": "نهاية روتة ENT", "mid1:ent": "مد ENT", "mid1:eye": "مد العيون", "mid1:ortho": "مد الكسور", "mid1:gyn": "مد النسائية" };
-  var SUBJ_EXAMS = { gyn: ["sai:gyn", "mid1:gyn"], ent: ["rot:ent", "mid1:ent"], eye: ["mid1:eye"], ortho: ["mid1:ortho"] };
-  var KIND_AR = { sai: "السعي", rot: "نهاية الروتة", mid1: "المد" };
+  var EXAMS = ["sai", "rest", "rot", "mid1"];
+  var GRADE_TABS = { "sai:gyn": "سعي النسائية", "rest:gyn": "سعي النسائية بدون المد", "rot:ent": "نهاية روتة ENT", "mid1:ent": "مد ENT", "mid1:eye": "مد العيون", "mid1:ortho": "مد الكسور", "mid1:gyn": "مد النسائية" };
+  var SUBJ_EXAMS = { gyn: ["sai:gyn", "rest:gyn", "mid1:gyn"], ent: ["rot:ent", "mid1:ent"], eye: ["mid1:eye"], ortho: ["mid1:ortho"] };
+  var KIND_AR = { sai: "السعي", rest: "بدون المد", rot: "نهاية الروتة", mid1: "المد" };
   function exPart(k) { return k.split(":")[0]; }
   function exSubj(k) { return k.split(":")[1]; }
   function loadExamMine() {

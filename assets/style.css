@@ -1745,3 +1745,5 @@ textarea.tg-text { resize: vertical; min-height: 160px; }
 .exam-kind b { font-size: 1.05rem; }
 .exam-kind.on { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
 .exam-kinds.n1 .exam-kind { cursor: default; }
+.exam-kinds.n3 { grid-template-columns: repeat(3, 1fr); }
+.exam-kinds.n3 .exam-kind b { font-size: .95rem; }
