@@ -1732,3 +1732,8 @@ textarea.tg-text { resize: vertical; min-height: 160px; }
 .qb-startnote { margin-bottom: 6px; padding: 6px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-size: .8rem; color: var(--muted); text-align: center; box-shadow: 0 4px 12px rgba(15,23,42,.08); }
 .qb-start2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
 .qb-start2 .btn.ghost { background: var(--surface); }
+/* الدرجات: ست تبويبات بثلاث أعمدة */
+.grade-tabs { grid-template-columns: repeat(3, 1fr); margin-bottom: 6px; }
+.grade-tabs button { font-size: .86rem; padding: 7px 4px; line-height: 1.3; }
+.grade-tabs button small { display: block; font-weight: 400; font-size: .7rem; opacity: .8; }
+.grade-tabs-note { margin: 0 0 14px; font-size: .78rem; text-align: center; }
