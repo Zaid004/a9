@@ -28,6 +28,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/style.css?v=__V__" />
+  <script>
+    // ثيم الكرسمس لحد 1/1/2027 00:00 بتوقيت بغداد، وبعدها يرجع طبيعي لوحده
+    if (Date.now() < Date.UTC(2026, 11, 31, 21)) {
+      document.documentElement.classList.add("xmas");
+      document.write('<link rel="stylesheet" href="assets/xmas.css?v=__V__" />');
+      var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = "#7f1013";
+    }
+  </script>
 </head>
 <body>
   <header class="topbar">
