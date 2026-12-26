@@ -1761,7 +1761,7 @@
       rows = rows || [];
       box.hidden = !rows.length;
       box.innerHTML = rows.length ? '<h3><i class="live-dot"></i>يختبرون هسه</h3>' + rows.map(function (r) {
-        return '<div class="qb-liverow">' + avatar(r) + '<span class="nm">' + esc(r.name) + '<small dir="auto">' + esc(r.label) + "</small></span></div>";
+        return '<div class="qb-liverow">' + avatar(r) + '<span class="nm">' + esc(r.name) + '<small dir="auto">' + esc(r.label) + '</small></span><button type="button" class="qb-poke" data-poke="' + r.id + '">نكز</button></div>';
       }).join("") : "";
     }).catch(function () { box.hidden = true; });
   }
@@ -2489,6 +2489,16 @@
   $("consult").addEventListener("click", onConsultClick);
   $("qb-quiz").addEventListener("click", onQuizClick);
   $("qb-list").addEventListener("click", onQbankClick);
+  // النكز: رسالة بالمحادثة الخاصة، وبعدها تنفتح المحادثة
+  $("qb-live").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-poke]"); if (!b || b.disabled) return;
+    var id = Number(b.dataset.poke); b.disabled = true; b.textContent = "...";
+    rpc("a9_poke", { p_token: getToken(), p_to: id }).then(function (r) {
+      if (r && r.ok || (r && r.error === "wait")) { location.hash = "#chat/" + id; return; }
+      alert(r && r.error === "not_testing" ? "خلص اختباره هسه." : "ما گدرنا ننكزه، جرب مرة ثانية.");
+      loadQbLive();
+    }).catch(function () { alert("ما گدرنا ننكزه، جرب مرة ثانية."); b.disabled = false; b.textContent = "نكز"; });
+  });
   $("qb-atabs").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b && b.dataset.qbtab) { qb.tab = b.dataset.qbtab; renderQbAdmin(); } });
   $("consult").addEventListener("change", onConsultMove);
   $("friend-search").addEventListener("input", function () { if (consult) renderFriends(); });

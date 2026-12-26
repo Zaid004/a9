@@ -1757,3 +1757,6 @@ textarea.tg-text { resize: vertical; min-height: 160px; }
 .qb-liverow:first-of-type { border-top: 0; }
 .qb-liverow .nm { display: flex; flex-direction: column; font-weight: 800; font-size: .88rem; }
 .qb-liverow .nm small { font-weight: 400; color: var(--muted); font-size: .76rem; }
+.qb-liverow .nm { flex: 1; }
+.qb-poke { font: inherit; font-weight: 800; font-size: .82rem; padding: 6px 14px; border-radius: 99px; border: 1px solid #16a34a; background: #f0fdf4; color: #166534; cursor: pointer; }
+.qb-poke:disabled { opacity: .6; cursor: default; }
