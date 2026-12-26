@@ -1725,3 +1725,6 @@ textarea.tg-text { resize: vertical; min-height: 160px; }
 .lec-adone h4 { margin: 10px 0 4px; font-size: .85rem; color: var(--lec); text-align: left; }
 .lec-adone ul { margin: 0; padding: 0; list-style: none; font-size: .82rem; line-height: 1.6; text-align: left; }
 .lec-adone b { color: var(--lec); }
+/* رابط الأسئلة الغلط صار فوق المحاضرات */
+#qb-mist { margin: 0 0 12px; border: 1px solid #fca5a5; border-style: solid; background: #fef2f2; color: #991b1b; font-size: .92rem; padding: 12px 14px; }
+#qb-mist .chev { stroke: #991b1b; }
