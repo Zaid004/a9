@@ -1559,9 +1559,19 @@
   }
 
   // ---------- midterm results ----------
-  var EXAM = "mid1";
+  var EXAMS = ["sai", "rot", "mid1"];
+  var GRADE_TABS = { "sai:gyn": "سعي النسائية", "rot:ent": "نهاية روتة ENT", "mid1:ent": "مد ENT", "mid1:eye": "مد العيون", "mid1:ortho": "مد الكسور", "mid1:gyn": "مد النسائية" };
+  function exPart(k) { return k.split(":")[0]; }
+  function exSubj(k) { return k.split(":")[1]; }
+  function loadExamMine() {
+    return Promise.all(EXAMS.map(function (e) {
+      return rpc("a9_exam_mine", { p_token: getToken(), p_exam: e }).then(function (rows) {
+        return (rows || []).map(function (r) { return Object.assign({ key: e + ":" + r.subject }, r); });
+      }).catch(function () { return []; });
+    })).then(function (all) { return [].concat.apply([], all); });
+  }
   var SUBJ_NAME = { ent: "ENT", eye: "العيون", ortho: "الكسور", gyn: "النسائية" };
-  var exam = { subj: "ent", mine: null, stage: {}, group: {}, showAll: false, sort: "abc" };
+  var exam = { subj: "sai:gyn", mine: null, stage: {}, group: {}, showAll: false, sort: "abc" };
   function byName(a, b) { return a.name.localeCompare(b.name, "ar"); }
   function fmtNum(x) { return x == null ? "—" : String(Number(x)); }
   function pct(g, mx) { return g == null ? 0 : Math.round(Number(g) / Number(mx) * 100); }
@@ -1890,37 +1900,41 @@
   }
 
   function renderExamMini() {
-    rpc("a9_exam_mine", { p_token: getToken(), p_exam: EXAM }).then(function (rows) {
+    loadExamMine().then(function (rows) {
       exam.mine = rows || [];
       if (!exam.mine.length) return;
-      $("exam-mini").innerHTML = ["ent", "eye", "ortho", "gyn"].map(function (s) {
-        var r = exam.mine.filter(function (x) { return x.subject === s; })[0];
-        return r ? SUBJ_NAME[s] + ' <bdi dir="ltr">' + fmtNum(r.grade) + "/" + fmtNum(r.max_grade) + "</bdi>" : "";
-      }).filter(Boolean).join(" &middot; ");
+      var mid = exam.mine.filter(function (x) { return exPart(x.key) === "mid1"; }).length;
+      $("exam-mini").innerHTML = ["sai:gyn", "rot:ent"].map(function (k) {
+        var r = exam.mine.filter(function (x) { return x.key === k; })[0];
+        return r ? GRADE_TABS[k] + ' <bdi dir="ltr">' + (r.grade == null && r.status ? esc(r.status) : fmtNum(r.grade) + "/" + fmtNum(r.max_grade)) + "</bdi>" : "";
+      }).filter(Boolean).concat(mid ? ["المد بـ" + mid + " مواد"] : []).join(" &middot; ");
     }).catch(function () {});
   }
 
   function openExam() {
     exam.showAll = false; $("stage-search").value = "";
     Array.prototype.forEach.call($("subj-tabs").children, function (b) { b.classList.toggle("on", b.dataset.subj === exam.subj); });
-    var mine = exam.mine ? Promise.resolve(exam.mine) : rpc("a9_exam_mine", { p_token: getToken(), p_exam: EXAM }).then(function (r) { exam.mine = r || []; return exam.mine; });
+    var mine = exam.mine ? Promise.resolve(exam.mine) : loadExamMine().then(function (r) { exam.mine = r || []; return exam.mine; });
     loading(true);
     Promise.all([mine, loadMembers().catch(function () { return []; })]).then(function () { loading(false); renderExam(); })
       .catch(function () { loading(false); $("my-exam").innerHTML = '<p class="error">ما گدرنا نجيب النتائج.</p>'; });
   }
 
   function renderExam() {
-    var s = exam.subj;
-    var r = (exam.mine || []).filter(function (x) { return x.subject === s; })[0];
+    var s = exam.subj, rot = exPart(s) === "rot";
+    var r = (exam.mine || []).filter(function (x) { return x.key === s; })[0];
+    if (rot && exam.sort === "grp") { exam.sort = "abc"; Array.prototype.forEach.call($("exam-sort").children, function (b) { b.classList.toggle("on", b.dataset.sort === "abc"); }); }
+    $("exam-sort").querySelector('[data-sort="grp"]').hidden = rot;
     $("my-exam").innerHTML = r
-      ? '<span class="grade-label">درجتك بـ' + SUBJ_NAME[s] + "</span>" +
-        '<div class="grade-big">' + fmtNum(r.grade) + ' <small>/ ' + fmtNum(r.max_grade) + "</small></div>" +
+      ? '<span class="grade-label">درجتك · ' + esc(GRADE_TABS[s] || s) + "</span>" +
+        (r.grade == null && r.status ? '<div class="grade-big">' + esc(r.status) + "</div>" :
+        '<div class="grade-big">' + fmtNum(r.grade) + ' <small>/ ' + fmtNum(r.max_grade) + "</small></div>") +
         '<div class="bar"><i style="width:' + pct(r.grade, r.max_grade) + '%"></i></div>' +
         (exam.sort === "grade" ? '<div class="rank-row">' +
           '<div><b>' + r.group_rank + ' <small>من ' + r.group_total + '</small></b><span>ترتيبك بالمجموعة</span></div>' +
-          '<div><b>' + r.stage_rank + ' <small>من ' + r.stage_total + '</small></b><span>ترتيبك بالمرحلة</span></div>' +
+          (rot ? "" : '<div><b>' + r.stage_rank + ' <small>من ' + r.stage_total + '</small></b><span>ترتيبك بالمرحلة</span></div>') +
         "</div>" : "") +
-        '<div class="avg-row"><span>معدل المجموعة <b>' + fmtNum(r.group_avg) + '</b></span><span>معدل المرحلة <b>' + fmtNum(r.stage_avg) + "</b></span></div>"
+        '<div class="avg-row"><span>معدل المجموعة <b>' + fmtNum(r.group_avg) + "</b></span>" + (rot ? "" : '<span>معدل المرحلة <b>' + fmtNum(r.stage_avg) + "</b></span>") + "</div>"
       : '<p class="note center-text">ما لگينا درجتك بهالمادة.</p>';
     loadExamGroup(); loadExamStage();
   }
@@ -1946,15 +1960,17 @@
       }).join("");
     };
     if (exam.group[s]) return draw(exam.group[s]);
-    rpc("a9_exam_group", { p_token: getToken(), p_exam: EXAM, p_subject: s }).then(function (rows) { exam.group[s] = rows || []; draw(exam.group[s]); })
+    rpc("a9_exam_group", { p_token: getToken(), p_exam: exPart(s), p_subject: exSubj(s) }).then(function (rows) { exam.group[s] = rows || []; draw(exam.group[s]); })
       .catch(function () { $("exam-group").innerHTML = '<p class="error" style="margin:16px">ما گدرنا نجيب درجات المجموعة.</p>'; });
   }
 
   function loadExamStage() {
-    var s = exam.subj;
+    var s = exam.subj, rot = exPart(s) === "rot";
+    ["exam-stage-h", "stage-search", "exam-stage"].forEach(function (id) { $(id).hidden = rot; });
+    if (rot) { $("stage-more").hidden = true; $("exam-chart").hidden = true; return; }
     if (exam.stage[s]) return drawStage();
     $("exam-stage").innerHTML = '<p class="note center-text" style="padding:16px">جاري التحميل</p>';
-    rpc("a9_exam_stage2", { p_token: getToken(), p_exam: EXAM, p_subject: s }).then(function (rows) {
+    rpc("a9_exam_stage2", { p_token: getToken(), p_exam: exPart(s), p_subject: exSubj(s) }).then(function (rows) {
       var rank = 0, prev = null;
       exam.stage[s] = (rows || []).map(function (x, i) { if (x.grade !== prev) { rank = i + 1; prev = x.grade; } x.rank = rank; return x; });
       if (exam.subj === s) drawStage();
@@ -2018,7 +2034,7 @@
     svg.push('<line class="ch-mean" x1="' + X(st.mean) + '" x2="' + X(st.mean) + '" y1="' + (T - 6) + '" y2="' + (T + ph) + '"/>');
     svg.push('<text class="ch-lbl" x="' + X(st.mean) + '" y="' + (T - 10) + '" text-anchor="middle">المتوسط ' + r2(st.mean) + "</text>");
     // درجتك
-    var mine = (exam.mine || []).filter(function (x) { return x.subject === exam.subj; })[0];
+    var mine = (exam.mine || []).filter(function (x) { return x.key === exam.subj; })[0];
     if (mine && mine.grade != null) {
       var mxp = X(Number(mine.grade));
       svg.push('<circle class="ch-me" cx="' + mxp + '" cy="' + (T + ph) + '" r="5"/>');

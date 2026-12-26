@@ -129,7 +129,7 @@
     </a>
     <a href="#exam" class="exam-card">
       <span class="exam-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 15.5h5M10 8.5h2"/></svg></span>
-      <span class="done-main"><b>نتائج امتحان المد</b><span class="done-sub" id="exam-mini">ENT · العيون · الكسور · النسائية</span></span>
+      <span class="done-main"><b>الدرجات</b><span class="done-sub" id="exam-mini">سعي النسائية · نهاية روتة ENT · المد</span></span>
       <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
     </a>
 
@@ -162,7 +162,7 @@
     </div>
   </main>
 
-  <!-- نتائج امتحان المد -->
+  <!-- الدرجات -->
   <main id="finals" class="view page narrow" hidden>
     <a href="#" class="back">رجوع</a>
     <h1>جدول الامتحانات النهائية</h1>
@@ -221,14 +221,17 @@
 
   <main id="exam" class="view page narrow" hidden>
     <a href="#" class="back">رجوع</a>
-    <h1>نتائج امتحان المد</h1>
-    <p class="sub">المرحلة الخامسة &middot; Block A</p>
-    <div class="subj-tabs" id="subj-tabs">
-      <button type="button" data-subj="ent" class="on">ENT</button>
-      <button type="button" data-subj="eye">العيون</button>
-      <button type="button" data-subj="ortho">الكسور</button>
-      <button type="button" data-subj="gyn">النسائية</button>
+    <h1>الدرجات</h1>
+    <p class="sub">كل الدرجات اللي نزلت لحد هسه &middot; المرحلة الخامسة &middot; Block A</p>
+    <div class="subj-tabs grade-tabs" id="subj-tabs">
+      <button type="button" data-subj="sai:gyn" class="on">سعي النسائية<small>من 40</small></button>
+      <button type="button" data-subj="rot:ent">روتة ENT<small>نهاية الروتة</small></button>
+      <button type="button" data-subj="mid1:ent">مد ENT<small>من 10</small></button>
+      <button type="button" data-subj="mid1:eye">مد العيون<small>من 10</small></button>
+      <button type="button" data-subj="mid1:ortho">مد الكسور<small>من 15</small></button>
+      <button type="button" data-subj="mid1:gyn">مد النسائية<small>من 10</small></button>
     </div>
+    <p class="note grade-tabs-note">درجة المد جزء من السعي.</p>
 
     <section class="card my-exam" id="my-exam"></section>
 
@@ -246,7 +249,7 @@
     <h2 class="card-title section-h" id="exam-group-h">مجموعتنا</h2>
     <div id="exam-group" class="list"></div>
 
-    <h2 class="card-title section-h">كل المرحلة <span class="note" id="stage-count"></span></h2>
+    <h2 class="card-title section-h" id="exam-stage-h">كل المرحلة <span class="note" id="stage-count"></span></h2>
     <input id="stage-search" class="input" type="search" placeholder="دوّر على اسم" autocomplete="off" />
     <div id="exam-stage" class="list"></div>
     <button type="button" class="btn ghost" id="stage-more" hidden>عرض الكل</button>
