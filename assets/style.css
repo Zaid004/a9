@@ -1768,3 +1768,23 @@ textarea.tg-text { resize: vertical; min-height: 160px; }
 .qb-save svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
 .qb-save.on { border-color: #f59e0b; background: #fffbeb; color: #b45309; }
 .qb-save.on svg { fill: currentColor; }
+/* محاضرات بنك الأسئلة: تبويبات + صفوف مختصرة */
+.qb-ptabs { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); margin-top: 4px; }
+.qb-ptabs button { flex: 1; font: inherit; font-weight: 800; font-size: .9rem; padding: 8px 6px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer; }
+.qb-ptabs button small { font-weight: 600; font-size: .7rem; opacity: .8; }
+.qb-ptabs button.on { background: #0f172a; color: #fff; }
+.qb-lecs { display: flex; flex-direction: column; gap: 4px; }
+.qb-lec.mini { padding: 6px 10px; border-radius: 12px; gap: 8px; min-height: 40px; }
+.qb-lec.mini .qb-check { flex: 0 0 18px; height: 18px; border-radius: 6px; }
+.qb-lec.mini.on .qb-check::after { width: 4px; height: 8px; border-width: 0 2px 2px 0; }
+.qb-no { flex: 0 0 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; background: var(--bg); color: var(--muted); font-weight: 800; font-size: .74rem; }
+.qb-lt { flex: 1; min-width: 0; font-size: .86rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: start; }
+.qb-lm { flex: 0 0 auto; font-size: .72rem; color: var(--muted); }
+.qb-lm.done { color: #047857; font-weight: 700; }
+.qb-lec.mini.full .qb-no { background: #d1fae5; color: #047857; }
+.qb-startbar { position: sticky; bottom: 10px; z-index: 5; }
+.qb-startbar .qb-startnote { background: var(--surface); border-radius: 10px; padding: 2px 8px; }
+.qb-startbar .btn { box-shadow: 0 8px 20px rgba(15,23,42,.22); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .qb-ptabs button.on { background: #e2e8f0; color: #0f172a; } :root:not([data-theme="light"]) .qb-lec.mini.full .qb-no { background: rgba(4,120,87,.25); color: #6ee7b7; } }
+.qb-list > *, .qb-lecs { min-width: 0; }
+.qb-lec.mini { width: 100%; min-width: 0; overflow: hidden; }

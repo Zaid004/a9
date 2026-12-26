@@ -1736,15 +1736,34 @@
       qb.subj = subj;
       var parts = mine.map(qbPart).filter(function (x, i, a) { return a.indexOf(x) === i; }).length;
       if (!qb.pick || qb.pickSubj !== subj) { qb.pick = {}; qb.pickSubj = subj; }
-      $("qb-list").innerHTML = mine.length ? hyCard(mine) + (mine.length > 1 ? '<div class="qb-pickall"><button type="button" class="small-btn" data-qball="1">حدد الكل</button><button type="button" class="small-btn" data-qball="0">شيل التحديد</button></div>' : "") +
-        mine.map(function (l, k) {
-          var head = parts > 1 && (!k || qbPart(mine[k - 1]) !== qbPart(l)) ? '<h3 class="qb-part">' + esc(SUBJ_AR[qbPart(l)] || l.subject) + "</h3>" : "";
-          var st = l.done ? 'جاوبت <bdi dir="ltr">' + l.done + "/" + l.n + '</bdi> · صح <bdi dir="ltr">' + l.ok + "</bdi>" : "ما اختبرت بعد";
-          return head + '<button type="button" class="qb-lec pick' + (qb.pick[l.id] ? " on" : "") + '" data-qlec="' + l.id + '"><span class="qb-check"></span><span class="qb-main"><small>المحاضرة ' + l.no + "</small><b>" + esc(l.title) + "</b><span>" + l.n + " سؤال · " + st + "</span></span></button>";
-        }).join("") + '<div class="qb-startbar" id="qb-startbar"></div>'
+      var plist = mine.map(qbPart).filter(function (x, i, a) { return a.indexOf(x) === i; });
+      if (plist.indexOf(qb.part) === -1) qb.part = plist[0];
+      $("qb-list").innerHTML = mine.length ? hyCard(mine) +
+        (parts > 1 ? '<div class="qb-ptabs" id="qb-ptabs" role="tablist">' + plist.map(function (pt) {
+          return '<button type="button" role="tab" data-qpart="' + pt + '"></button>';
+        }).join("") + "</div>" : "") +
+        '<div class="qb-pickall"><button type="button" class="small-btn" data-qball="1">حدد الكل</button><button type="button" class="small-btn" data-qball="0">شيل التحديد</button></div>' +
+        '<div class="qb-lecs" id="qb-lecs"></div><div class="qb-startbar" id="qb-startbar"></div>'
         : '<p class="note center-text">ماكو محاضرات بهالمادة بعد.</p>';
+      qb.mine = mine;
+      if (mine.length) renderQbLecs();
       qbStartLabel();
     }).catch(function () { loading(false); $("qb-list").innerHTML = '<p class="error">ما گدرنا نجيب بنك الأسئلة.</p>'; });
+  }
+  // قائمة المحاضرات المختصرة، قائمة لكل قسم (توليد / نسائية)
+  function renderQbLecs() {
+    var mine = qb.mine || [], box = $("qb-lecs"); if (!box) return;
+    var tabs = $("qb-ptabs");
+    if (tabs) Array.prototype.forEach.call(tabs.children, function (b) {
+      var pt = b.dataset.qpart, ls = mine.filter(function (l) { return qbPart(l) === pt; });
+      var picked = ls.filter(function (l) { return qb.pick[l.id]; }).length;
+      b.classList.toggle("on", pt === qb.part); b.setAttribute("aria-selected", pt === qb.part);
+      b.innerHTML = esc(SUBJ_AR[pt] || pt) + ' <small>' + (picked ? "حددت " + picked : ls.length) + "</small>";
+    });
+    box.innerHTML = mine.filter(function (l) { return !tabs || qbPart(l) === qb.part; }).map(function (l) {
+      var st = l.done ? '<bdi dir="ltr">' + l.done + "/" + l.n + "</bdi>" : '<bdi dir="ltr">' + l.n + "</bdi> سؤال";
+      return '<button type="button" class="qb-lec pick mini' + (qb.pick[l.id] ? " on" : "") + (l.done >= l.n ? " full" : "") + '" data-qlec="' + l.id + '"><span class="qb-check"></span><span class="qb-no">' + l.no + '</span><b class="qb-lt" dir="auto">' + esc(l.title) + '</b><span class="qb-lm' + (l.done ? " done" : "") + '">' + st + "</span></button>";
+    }).join("");
   }
   function hyCard(mine) {
     var sum = function (f, ls) { return ls.reduce(function (a, l) { return a + (l[f] || 0); }, 0); };
@@ -1876,11 +1895,13 @@
   }
   function onQbankClick(e) {
     var b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.qlec) { var id = Number(b.dataset.qlec); qb.pick[id] = !qb.pick[id]; b.classList.toggle("on", qb.pick[id]); qbStartLabel(); }
-    else if (b.dataset.qball != null) { var on = b.dataset.qball === "1"; document.querySelectorAll("#qb-list .qb-lec.pick").forEach(function (x) { qb.pick[Number(x.dataset.qlec)] = on; x.classList.toggle("on", on); }); qbStartLabel(); }
+    if (b.dataset.qpart) { qb.part = b.dataset.qpart; renderQbLecs(); return; }
+    if (b.dataset.qlec) { var id = Number(b.dataset.qlec); qb.pick[id] = !qb.pick[id]; b.classList.toggle("on", qb.pick[id]); qbStartLabel(); renderQbTabsOnly(); }
+    else if (b.dataset.qball != null) { var on = b.dataset.qball === "1"; document.querySelectorAll("#qb-list .qb-lec.pick").forEach(function (x) { qb.pick[Number(x.dataset.qlec)] = on; x.classList.toggle("on", on); }); qbStartLabel(); renderQbTabsOnly(); }
     else if (b.dataset.qhy) { startHy(b.dataset.qhy); }
     else if (b.dataset.qstart) { startQuiz(Object.keys(qb.pick).filter(function (k) { return qb.pick[k]; }).map(Number), b.dataset.qstart === "new"); }
   }
+  function renderQbTabsOnly() { if ($("qb-ptabs")) { var y = window.scrollY; renderQbLecs(); window.scrollTo(0, y); } }
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function startQuiz(ids, onlyNew) {
     if (!ids.length) return;
