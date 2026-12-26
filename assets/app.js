@@ -1561,6 +1561,8 @@
   // ---------- midterm results ----------
   var EXAMS = ["sai", "rot", "mid1"];
   var GRADE_TABS = { "sai:gyn": "سعي النسائية", "rot:ent": "نهاية روتة ENT", "mid1:ent": "مد ENT", "mid1:eye": "مد العيون", "mid1:ortho": "مد الكسور", "mid1:gyn": "مد النسائية" };
+  var SUBJ_EXAMS = { gyn: ["sai:gyn", "mid1:gyn"], ent: ["rot:ent", "mid1:ent"], eye: ["mid1:eye"], ortho: ["mid1:ortho"] };
+  var KIND_AR = { sai: "السعي", rot: "نهاية الروتة", mid1: "المد" };
   function exPart(k) { return k.split(":")[0]; }
   function exSubj(k) { return k.split(":")[1]; }
   function loadExamMine() {
@@ -1913,7 +1915,7 @@
 
   function openExam() {
     exam.showAll = false; $("stage-search").value = "";
-    Array.prototype.forEach.call($("subj-tabs").children, function (b) { b.classList.toggle("on", b.dataset.subj === exam.subj); });
+    Array.prototype.forEach.call($("subj-tabs").children, function (b) { b.classList.toggle("on", b.dataset.s === exSubj(exam.subj)); });
     var mine = exam.mine ? Promise.resolve(exam.mine) : loadExamMine().then(function (r) { exam.mine = r || []; return exam.mine; });
     loading(true);
     Promise.all([mine, loadMembers().catch(function () { return []; })]).then(function () { loading(false); renderExam(); })
@@ -1923,10 +1925,17 @@
   function renderExam() {
     var s = exam.subj, rot = exPart(s) === "rot";
     var r = (exam.mine || []).filter(function (x) { return x.key === s; })[0];
+    var kinds = SUBJ_EXAMS[exSubj(s)] || [s];
+    $("exam-kinds").innerHTML = kinds.map(function (k) {
+      var m = (exam.mine || []).filter(function (x) { return x.key === k; })[0];
+      var g = m ? (m.grade == null && m.status ? esc(m.status) : '<bdi dir="ltr">' + fmtNum(m.grade) + " / " + fmtNum(m.max_grade) + "</bdi>") : "—";
+      return '<button type="button" class="exam-kind' + (k === s ? " on" : "") + '" data-kind="' + k + '"><span>' + KIND_AR[exPart(k)] + "</span><b>" + g + "</b></button>";
+    }).join("");
+    $("exam-kinds").className = "exam-kinds n" + kinds.length;
     if (rot && exam.sort === "grp") { exam.sort = "abc"; Array.prototype.forEach.call($("exam-sort").children, function (b) { b.classList.toggle("on", b.dataset.sort === "abc"); }); }
     $("exam-sort").querySelector('[data-sort="grp"]').hidden = rot;
     $("my-exam").innerHTML = r
-      ? '<span class="grade-label">درجتك · ' + esc(GRADE_TABS[s] || s) + "</span>" +
+      ? '<span class="grade-label">درجتك بـ' + esc(GRADE_TABS[s] || s) + "</span>" +
         (r.grade == null && r.status ? '<div class="grade-big">' + esc(r.status) + "</div>" :
         '<div class="grade-big">' + fmtNum(r.grade) + ' <small>/ ' + fmtNum(r.max_grade) + "</small></div>") +
         '<div class="bar"><i style="width:' + pct(r.grade, r.max_grade) + '%"></i></div>' +
@@ -2434,9 +2443,14 @@
   $("xoplay").addEventListener("click", onXoClick);
   $("xo-search").addEventListener("input", renderXoPeople);
   $("subj-tabs").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-subj]"); if (!b) return;
-    exam.subj = b.dataset.subj; exam.showAll = false; $("stage-search").value = "";
+    var b = e.target.closest("[data-s]"); if (!b) return;
+    exam.subj = SUBJ_EXAMS[b.dataset.s][0]; exam.showAll = false; $("stage-search").value = "";
     Array.prototype.forEach.call($("subj-tabs").children, function (x) { x.classList.toggle("on", x === b); });
+    renderExam();
+  });
+  $("exam-kinds").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-kind]"); if (!b || b.dataset.kind === exam.subj) return;
+    exam.subj = b.dataset.kind; exam.showAll = false; $("stage-search").value = "";
     renderExam();
   });
   $("stage-search").addEventListener("input", drawStage);
