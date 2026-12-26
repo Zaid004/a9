@@ -432,7 +432,8 @@
     var all = state.members || [];
     var joined = all.filter(function (m) { return m.joined; }).length;
     $("members-sub").textContent = all.length;
-    $("drawer-sub").textContent = all.length + " طالب" + (state.me && state.me.is_admin ? " · سجّل منهم " + joined : "");
+    var onl = all.filter(function (m) { return presence[m.id] && presence[m.id].online && !(state.me && m.id === state.me.id); }).length;
+    $("drawer-sub").textContent = all.length + " طالب" + (state.me && state.me.is_admin ? " · سجّل منهم " + joined : "") + (onl ? " · متصل هسه " + onl : "");
     var rows = all.filter(function (m) { return !q || m.name.indexOf(q) !== -1; });
     $("members-list").innerHTML = rows.map(function (m) {
       return '<button type="button" class="mrow' + (m.is_admin ? " rep" : "") + '" data-member="' + m.id + '">' +
@@ -494,7 +495,7 @@
     $("person-name").textContent = m.name;
     $("person-badge").innerHTML = m.is_admin ? '<span class="tag gold">الممثل</span>' : '<span class="tag preg">طالب</span>';
     $("person-chat").hidden = !!(state.me && m.id === state.me.id);
-    var seen = state.me && state.me.is_admin && m.id !== state.me.id ? seenLabel(presence[m.id]) : "";
+    var seen = !state.me || m.id === state.me.id ? "" : state.me.is_admin ? seenLabel(presence[m.id]) : presence[m.id] && presence[m.id].online ? "متصل هسه" : "";
     $("person-badge").insertAdjacentHTML("beforeend", seen ? '<p class="note person-seen' + (presence[m.id] && presence[m.id].online ? " is-online" : "") + '">' + esc(seen) + "</p>" : "");
     $("person-chat").dataset.id = m.id;
     loadPersonSec(m.id);
@@ -553,13 +554,19 @@
     if (!state.me) return;
     rpc("a9_unread", { p_token: getToken() }).then(setUnread).catch(function () {});
     if (!document.hidden) rpc("a9_ping", { p_token: getToken() }).catch(function () {});
-    if (state.me.is_admin && !document.hidden) loadPresence().then(refreshPresenceViews);
+    if (!document.hidden) loadPresence().then(refreshPresenceViews);
+    if (!document.hidden && location.hash.indexOf("#qbank") === 0) loadQbLive();
   }
 
   // ---------- presence (للممثل بس) ----------
   var presence = {};
   function loadPresence() {
-    if (!state.me || !state.me.is_admin) return Promise.resolve(presence);
+    if (!state.me) return Promise.resolve(presence);
+    if (!state.me.is_admin) return rpc("a9_online", { p_token: getToken() }).then(function (rows) {
+      presence = {};
+      (rows || []).forEach(function (r) { presence[r.id] = { online: true }; });
+      return presence;
+    }).catch(function () { return presence; });
     return rpc("a9_admin_presence", { p_token: getToken() }).then(function (rows) {
       presence = {};
       (rows || []).forEach(function (r) { presence[r.id] = r; });
@@ -585,12 +592,13 @@
     return "آخر ظهور: " + d.toLocaleDateString("ar-IQ", { weekday: "long", day: "numeric", month: "long" }) + " " + time;
   }
   function onlineDot(id) {
-    if (!state.me || !state.me.is_admin || id === state.me.id) return "";
+    if (!state.me || id === state.me.id) return "";
     var p = presence[id]; return p && p.online ? '<i class="online-dot" title="متصل هسه"></i>' : "";
   }
   function seenLine(id) {
-    if (!state.me || !state.me.is_admin || id === state.me.id) return "";
+    if (!state.me || id === state.me.id) return "";
     var p = presence[id];
+    if (!state.me.is_admin) return p && p.online ? '<span class="seen-line is-online">متصل هسه</span>' : "";
     return '<span class="seen-line' + (p && p.online ? " is-online" : "") + '">' + esc(seenLabel(p)) + "</span>";
   }
   function startUnreadPolling() {
@@ -1693,6 +1701,7 @@
   }
   var QB_SUBJ = [["gyn", "النسائية والتوليد"], ["ortho", "الكسور"], ["eye", "العيون"], ["ent", "الأنف والأذن والحنجرة"]];
   function openQbank(subj) {
+    loadQbLive();
     loading(true);
     Promise.all([loadQbLectures(), rpc("a9_qb_mistakes", { p_token: getToken() }).catch(function () { return []; })]).then(function (res) {
       loading(false);
@@ -1745,6 +1754,16 @@
   function startHy(part) {
     qb.hypart = part;
     beginQuiz(rpc("a9_qb_start_hy", { p_token: getToken(), p_subject: qb.subj, p_part: part === "all" ? null : part }), null);
+  }
+  function loadQbLive() {
+    var box = $("qb-live"); if (!box) return;
+    rpc("a9_qb_live", { p_token: getToken() }).then(withAvatars).then(function (rows) {
+      rows = rows || [];
+      box.hidden = !rows.length;
+      box.innerHTML = rows.length ? '<h3><i class="live-dot"></i>يختبرون هسه</h3>' + rows.map(function (r) {
+        return '<div class="qb-liverow">' + avatar(r) + '<span class="nm">' + esc(r.name) + '<small dir="auto">' + esc(r.label) + "</small></span></div>";
+      }).join("") : "";
+    }).catch(function () { box.hidden = true; });
   }
   function statLine(st) {
     if (!st || !st.n) return '<div class="qb-stat">إنت أول واحد يجاوب هالسؤال</div>';
@@ -1898,6 +1917,7 @@
       var left = qs.filter(function (x) { return !qb.res[x.id]; }).length;
       if (left && !confirm("بقت " + left + " أسئلة ما جاوبتها. تنهي الاختبار؟ (اللي جاوبته محفوظ)")) return;
       qb.done = true; renderQuiz(); renderQbMini();
+      rpc("a9_qb_finish", { p_token: getToken(), p_attempt: qb.quiz.attempt }).catch(function () {});
     }
   }
 

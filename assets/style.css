@@ -1747,3 +1747,13 @@ textarea.tg-text { resize: vertical; min-height: 160px; }
 .exam-kinds.n1 .exam-kind { cursor: default; }
 .exam-kinds.n3 { grid-template-columns: repeat(3, 1fr); }
 .exam-kinds.n3 .exam-kind b { font-size: .95rem; }
+/* بنك الأسئلة: يختبرون هسه */
+.qb-live { margin: 0 0 12px; padding: 10px 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); }
+.qb-live h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: .88rem; }
+.live-dot { width: 9px; height: 9px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 0 rgba(22,163,74,.5); animation: livepulse 1.6s infinite; }
+@keyframes livepulse { 0% { box-shadow: 0 0 0 0 rgba(22,163,74,.5); } 70% { box-shadow: 0 0 0 8px rgba(22,163,74,0); } 100% { box-shadow: 0 0 0 0 rgba(22,163,74,0); } }
+@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+.qb-liverow { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--border); }
+.qb-liverow:first-of-type { border-top: 0; }
+.qb-liverow .nm { display: flex; flex-direction: column; font-weight: 800; font-size: .88rem; }
+.qb-liverow .nm small { font-weight: 400; color: var(--muted); font-size: .76rem; }
