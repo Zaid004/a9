@@ -1728,3 +1728,7 @@ textarea.tg-text { resize: vertical; min-height: 160px; }
 /* رابط الأسئلة الغلط صار فوق المحاضرات */
 #qb-mist { margin: 0 0 12px; border: 1px solid #fca5a5; border-style: solid; background: #fef2f2; color: #991b1b; font-size: .92rem; padding: 12px 14px; }
 #qb-mist .chev { stroke: #991b1b; }
+/* بنك الأسئلة: كمل بالجديدة أو كلها */
+.qb-startnote { margin-bottom: 6px; padding: 6px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-size: .8rem; color: var(--muted); text-align: center; box-shadow: 0 4px 12px rgba(15,23,42,.08); }
+.qb-start2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
+.qb-start2 .btn.ghost { background: var(--surface); }
