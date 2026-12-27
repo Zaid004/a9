@@ -1886,13 +1886,15 @@
     var n = picked.reduce(function (a, l) { return a + l.n; }, 0), done = picked.reduce(function (a, l) { return a + Math.min(l.done || 0, l.n); }, 0), fresh = n - done;
     var of = ids.length > 1 ? " من " + ids.length + " محاضرات" : "";
     if (!ids.length) { bar.innerHTML = '<button type="button" class="btn" disabled>حدد محاضرة وحدة على الأقل</button>'; return; }
+    var fw = picked.reduce(function (a, l) { return a + (l.fw || 0); }, 0);
+    var fwBtn = fw ? '<button type="button" class="btn qb-fwbtn" data-qstart="fw">الامتحان بالأسئلة الخاطئة · ' + fw + " سؤال</button>" : "";
     if (done && fresh) {
       bar.innerHTML = '<div class="qb-startnote">جاوبت ' + done + " من " + n + ' سؤال بهالمحاضرات من قبل</div><div class="qb-start2">' +
         '<button type="button" class="btn" data-qstart="new">كمل بالجديدة · ' + fresh + " سؤال</button>" +
-        '<button type="button" class="btn ghost" data-qstart="all">كل الأسئلة · ' + n + "</button></div>";
+        '<button type="button" class="btn ghost" data-qstart="all">كل الأسئلة · ' + n + "</button></div>" + fwBtn;
       return;
     }
-    bar.innerHTML = '<button type="button" class="btn" data-qstart="all">' + (done ? "جاوبت كل أسئلتها، أعدها كلها · " + n + " سؤال" : "ابدأ الاختبار · " + n + " سؤال" + of) + "</button>";
+    bar.innerHTML = '<button type="button" class="btn" data-qstart="all">' + (done ? "جاوبت كل أسئلتها، أعدها كلها · " + n + " سؤال" : "ابدأ الاختبار · " + n + " سؤال" + of) + "</button>" + fwBtn;
   }
   function onQbankClick(e) {
     var b = e.target.closest("button"); if (!b) return;
@@ -1900,6 +1902,7 @@
     if (b.dataset.qlec) { var id = Number(b.dataset.qlec); qb.pick[id] = !qb.pick[id]; b.classList.toggle("on", qb.pick[id]); qbStartLabel(); renderQbTabsOnly(); }
     else if (b.dataset.qball != null) { var on = b.dataset.qball === "1"; document.querySelectorAll("#qb-list .qb-lec.pick").forEach(function (x) { qb.pick[Number(x.dataset.qlec)] = on; x.classList.toggle("on", on); }); qbStartLabel(); renderQbTabsOnly(); }
     else if (b.dataset.qhy) { startHy(b.dataset.qhy); }
+    else if (b.dataset.qstart === "fw") { startFirstWrong(Object.keys(qb.pick).filter(function (k) { return qb.pick[k]; }).map(Number)); }
     else if (b.dataset.qstart) { startQuiz(Object.keys(qb.pick).filter(function (k) { return qb.pick[k]; }).map(Number), b.dataset.qstart === "new"); }
   }
   function renderQbTabsOnly() { if ($("qb-ptabs")) { var y = window.scrollY; renderQbLecs(); window.scrollTo(0, y); } }
@@ -1908,16 +1911,17 @@
     if (!ids.length) return;
     beginQuiz(rpc("a9_qb_start", { p_token: getToken(), p_lectures: ids, p_only_new: !!onlyNew }), ids);
   }
+  function startFirstWrong(ids) { if (ids.length) beginQuiz(rpc("a9_qb_start_first_wrong", { p_token: getToken(), p_lectures: ids }), ids); }
   function startWrong() { beginQuiz(rpc("a9_qb_start_wrong", { p_token: getToken(), p_subject: qb.wsubj || null }), null); }
   function beginQuiz(call, ids) {
     loading(true);
     call.then(function (r) {
       loading(false);
-      if (!r || !r.ok) { alert(r && r.error === "no_mistakes" ? "ماكو أسئلة غلط، عاشت إيدك." : r && r.error === "no_saved" ? "ما حفظت أسئلة بعد." : "ما لگينا أسئلة."); return; }
+      if (!r || !r.ok) { alert(r && r.error === "no_mistakes" ? "ماكو أسئلة غلط، عاشت إيدك." : r && r.error === "no_saved" ? "ما حفظت أسئلة بعد." : r && r.error === "no_first_wrong" ? "ماكو أسئلة غلطت بيها بهالمحاضرات." : "ما لگينا أسئلة."); return; }
       if (!qb.saved) loadQbSaved().then(function () { if (qb.quiz && location.hash === "#qbtest") renderQuiz(); });
       r.questions.forEach(function (q) { q.perm = shuffle(q.options.map(function (_, k) { return k; })); });
       var lecs = {}; r.lectures.forEach(function (l) { lecs[l.id] = l; });
-      qb.quiz = { attempt: r.attempt, lectures: r.lectures, lecs: lecs, questions: r.questions, ids: ids, wrong: !!r.only_wrong, hy: !!r.hy, onlyNew: !!r.only_new, saved: !!r.saved };
+      qb.quiz = { attempt: r.attempt, lectures: r.lectures, lecs: lecs, questions: r.questions, ids: ids, wrong: !!r.only_wrong, hy: !!r.hy, onlyNew: !!r.only_new, saved: !!r.saved, firstWrong: !!r.first_wrong };
       qb.res = {}; qb.i = 0; qb.done = false; qb.busy = false; qb.lectures = null;
       qb.wsubj = r.lectures[0].subject;
       $("qbq-back").href = r.only_wrong ? "#qbwrong/" + qb.wsubj : r.saved ? "#qbsaved/" + qb.wsubj : "#qbank/" + qb.wsubj;
@@ -1934,7 +1938,7 @@
   function expHtml(v) { return '<div class="qb-exp"><p dir="ltr">' + esc(v.explain_en || "") + "</p>" + (v.explain_ar ? "<p>" + esc(v.explain_ar) + "</p>" : "") + (v.note ? '<p class="qb-note">' + esc(v.note) + "</p>" : "") + "</div>"; }
   function quizHead() {
     var z = qb.quiz, ls = z.lectures;
-    return '<h1 class="qb-h">' + (z.hy ? "الأسئلة الأهم" : z.wrong ? "إعادة الأسئلة الغلط" : z.saved ? "الأسئلة المحفوظة" : ls.length === 1 ? esc(ls[0].title) : "اختبار " + ls.length + " محاضرات") + '</h1><p class="sub">' + (z.onlyNew ? "الأسئلة اللي ما جاوبتها من قبل · " : "") + (z.hy ? z.questions.length + " سؤال من امتحانات طب بغداد والأسئلة المكررة، من " + ls.length + " محاضرة" : ls.map(function (l) { return esc(qbTitle(l)); }).join(" · ")) + "</p>";
+    return '<h1 class="qb-h">' + (z.hy ? "الأسئلة الأهم" : z.wrong ? "إعادة الأسئلة الغلط" : z.saved ? "الأسئلة المحفوظة" : z.firstWrong ? "الأسئلة الخاطئة" : ls.length === 1 ? esc(ls[0].title) : "اختبار " + ls.length + " محاضرات") + '</h1><p class="sub">' + (z.onlyNew ? "الأسئلة اللي ما جاوبتها من قبل · " : "") + (z.hy ? z.questions.length + " سؤال من امتحانات طب بغداد والأسئلة المكررة، من " + ls.length + " محاضرة" : ls.map(function (l) { return esc(qbTitle(l)); }).join(" · ")) + "</p>";
   }
   function qCard(q, k, review) {
     var v = qb.res[q.id], got = !!v, multi = qb.quiz.lectures.length > 1;
@@ -1981,7 +1985,7 @@
     }
     else if (b.dataset.qnav) { qb.i = Math.max(0, Math.min(qs.length - 1, qb.i + Number(b.dataset.qnav))); renderQuiz(); window.scrollTo(0, 0); }
     else if (b.dataset.qgo != null) { qb.i = Number(b.dataset.qgo); renderQuiz(); }
-    else if (b.dataset.qretry) { if (qb.quiz.hy) startHy(qb.hypart || "all"); else if (qb.quiz.wrong) startWrong(); else if (qb.quiz.saved) startSaved(); else startQuiz(qb.quiz.ids); }
+    else if (b.dataset.qretry) { if (qb.quiz.hy) startHy(qb.hypart || "all"); else if (qb.quiz.wrong) startWrong(); else if (qb.quiz.saved) startSaved(); else if (qb.quiz.firstWrong) startFirstWrong(qb.quiz.ids); else startQuiz(qb.quiz.ids); }
     else if (b.dataset.qwrong) { startWrong(); }
     else if (b.dataset.qfinish) {
       var left = qs.filter(function (x) { return !qb.res[x.id]; }).length;
