@@ -39,7 +39,6 @@
     el.innerHTML = '<button type="button" class="gf-x" aria-label="سكّر">&times;</button>' +
       '<div class="gf-fall"><div class="gf-sway">' + CANOPY +
       '<button type="button" class="gf-box" aria-label="وصلتك هدية، اضغط لفتحها">' +
-      '<img class="gf-hand" src="icons/gift-hand.webp" alt="" />' +
       '<span class="gf-lid"><i></i></span><span class="gf-body"><i></i></span></button>' +
       '<p class="gf-txt">وصلتك هدية<br /><small>اضغط لفتحها</small></p></div></div>' +
       '<div class="gf-open" hidden><div class="gf-burst"></div><img class="gf-noah" src="icons/gift-noah.webp" alt="نوح" /><button type="button" class="gf-done">سكّر</button></div>';
