@@ -44,7 +44,7 @@
       '<div class="gf-open" hidden><div class="gf-burst"></div><img class="gf-noah" src="icons/gift-noah.webp" alt="نوح" />' +
       '<form class="gf-wish"><label for="gf-wish-t">أطلب هديتك من بابا نوئيل</label><textarea id="gf-wish-t" maxlength="300" rows="2">أريد إمتياز بالنسائية</textarea>' +
       '<button type="submit" class="gf-go">تحقيق الأمنية</button><p class="gf-msg" hidden></p></form>' +
-      '<button type="button" class="gf-done">سكّر</button></div>';
+      '</div>';
     document.body.appendChild(el);
     requestAnimationFrame(function () { el.classList.add("in"); });
     el.querySelector(".gf-wish").addEventListener("submit", function (e) { e.preventDefault(); wish(el); });
