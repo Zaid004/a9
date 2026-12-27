@@ -42,7 +42,7 @@
       '<span class="gf-lid"><i></i></span><span class="gf-body"><i></i></span></button>' +
       '<p class="gf-txt">وصلتك هدية<br /><small>اضغط لفتحها</small></p></div></div>' +
       '<div class="gf-open" hidden><div class="gf-burst"></div><img class="gf-noah" src="icons/gift-noah.webp" alt="نوح" />' +
-      '<form class="gf-wish"><label for="gf-wish-t">أطلب هديتك من بابا نوئيل</label><textarea id="gf-wish-t" maxlength="300" rows="2" placeholder="اكتب أمنيتك هنا..."></textarea>' +
+      '<form class="gf-wish"><label for="gf-wish-t">أطلب هديتك من بابا نوئيل</label><textarea id="gf-wish-t" maxlength="300" rows="2">أريد إمتياز بالنسائية</textarea>' +
       '<button type="submit" class="gf-go">تحقيق الأمنية</button><p class="gf-msg" hidden></p></form>' +
       '<button type="button" class="gf-done">سكّر</button></div>';
     document.body.appendChild(el);
