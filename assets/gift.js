@@ -41,9 +41,13 @@
       '<button type="button" class="gf-box" aria-label="وصلتك هدية، اضغط لفتحها">' +
       '<span class="gf-lid"><i></i></span><span class="gf-body"><i></i></span></button>' +
       '<p class="gf-txt">وصلتك هدية<br /><small>اضغط لفتحها</small></p></div></div>' +
-      '<div class="gf-open" hidden><div class="gf-burst"></div><img class="gf-noah" src="icons/gift-noah.webp" alt="نوح" /><button type="button" class="gf-done">سكّر</button></div>';
+      '<div class="gf-open" hidden><div class="gf-burst"></div><img class="gf-noah" src="icons/gift-noah.webp" alt="نوح" />' +
+      '<form class="gf-wish"><label for="gf-wish-t">أطلب هديتك من بابا نوئيل</label><textarea id="gf-wish-t" maxlength="300" rows="2" placeholder="اكتب أمنيتك هنا..."></textarea>' +
+      '<button type="submit" class="gf-go">تحقيق الأمنية</button><p class="gf-msg" hidden></p></form>' +
+      '<button type="button" class="gf-done">سكّر</button></div>';
     document.body.appendChild(el);
     requestAnimationFrame(function () { el.classList.add("in"); });
+    el.querySelector(".gf-wish").addEventListener("submit", function (e) { e.preventDefault(); wish(el); });
     el.addEventListener("click", function (e) {
       if (e.target.closest(".gf-x") || e.target.closest(".gf-done")) return close(el);
       if (e.target.closest(".gf-box") && !el.classList.contains("opened")) return open(el);
@@ -53,6 +57,19 @@
     el.classList.add("opened");
     rpc("a9_gift_open").catch(function () {});
     setTimeout(function () { el.querySelector(".gf-open").hidden = false; el.classList.add("reveal"); }, reduce ? 0 : 650);
+  }
+  function wish(el) {
+    var t = el.querySelector("#gf-wish-t"), b = el.querySelector(".gf-go"), msg = el.querySelector(".gf-msg"), v = t.value.trim();
+    if (v.length < 2) { t.focus(); return; }
+    b.disabled = true; b.textContent = "دا نرسلها...";
+    var C = window.A9_CONFIG;
+    fetch(C.url + "/rest/v1/rpc/a9_gift_wish", { method: "POST", headers: { "Content-Type": "application/json", apikey: C.key }, body: JSON.stringify({ p_token: token, p_wish: v }) })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (r) {
+        if (r && r.ok) { t.disabled = true; b.hidden = true; msg.hidden = false; msg.textContent = "وصلت أمنيتك لبابا نوئيل"; return; }
+        b.disabled = false; b.textContent = "تحقيق الأمنية";
+        msg.hidden = false; msg.textContent = r && r.error === "done" ? "طلبت أمنيتك قبل." : "ما وصلت، جرب مرة ثانية.";
+      }).catch(function () { b.disabled = false; b.textContent = "تحقيق الأمنية"; msg.hidden = false; msg.textContent = "ما وصلت، جرب مرة ثانية."; });
   }
   function close(el) { el.classList.add("out"); setTimeout(function () { el.remove(); }, 350); }
   window.A9Gift = { start: start };
