@@ -223,6 +223,7 @@
     syncPush();
     loadPresence();
     setTimeout(maybeShowIntro, 600);
+    if (window.A9Gift) window.A9Gift.start(getToken());
     paintAvatar($("me-btn"), state.me);
     backToNames();
     route();
