@@ -28,9 +28,16 @@
 .gf.reveal .gf-fall { opacity: 0; transition: opacity .3s; }
 .gf-burst { position: absolute; width: 520px; height: 520px; border-radius: 50%; background: repeating-conic-gradient(from 0deg, rgba(243,208,107,.55) 0 10deg, transparent 10deg 20deg); animation: gf-spin 14s linear infinite; -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%); mask: radial-gradient(circle, #000 30%, transparent 70%); }
 @keyframes gf-spin { to { transform: rotate(360deg); } }
-.gf-noah { position: relative; width: min(82vw, 380px); max-height: 70vh; object-fit: contain; animation: gf-pop .7s cubic-bezier(.3,1.5,.5,1) both; filter: drop-shadow(0 14px 24px rgba(0,0,0,.4)); }
+.gf-noah { position: relative; width: min(82vw, 380px); max-height: 48vh; object-fit: contain; animation: gf-pop .7s cubic-bezier(.3,1.5,.5,1) both; filter: drop-shadow(0 14px 24px rgba(0,0,0,.4)); }
 @keyframes gf-pop { from { transform: translateY(60px) scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
 .gf-done { position: relative; font: inherit; font-weight: 800; font-size: 1rem; padding: 10px 34px; border-radius: 99px; border: 0; background: #fff; color: #7f1013; cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,.25); }
 .gf.still .gf-fall { transition: none; transform: none; }
 .gf.still .gf-sway, .gf.still .gf-hand, .gf.still .gf-burst { animation: none; }
 .gf.reveal { background: rgba(15,10,10,.62); }
+.gf-open { gap: 12px; padding: 16px; overflow-y: auto; }
+.gf-wish { position: relative; width: min(88vw, 380px); display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 18px; background: #fff; box-shadow: 0 10px 24px rgba(0,0,0,.3); }
+.gf-wish label { font-weight: 800; color: #7f1013; text-align: center; }
+.gf-wish textarea { font: inherit; font-size: 16px; resize: none; padding: 8px 10px; border-radius: 12px; border: 1px solid #ecdcd0; background: #fbf6ef; color: #2a1414; }
+.gf-go { font: inherit; font-weight: 800; padding: 10px; border-radius: 12px; border: 0; background: linear-gradient(135deg, #14532d, #1f7a45); color: #fff; cursor: pointer; }
+.gf-go:disabled { opacity: .7; }
+.gf-msg { margin: 0; text-align: center; font-weight: 700; color: #14532d; }
