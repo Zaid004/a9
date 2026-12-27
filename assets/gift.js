@@ -68,7 +68,7 @@
       .then(function (r) {
         if (r && r.ok) { t.disabled = true; b.hidden = true; msg.hidden = false; msg.textContent = "وصلت أمنيتك لبابا نوئيل"; return; }
         b.disabled = false; b.textContent = "تحقيق الأمنية";
-        msg.hidden = false; msg.textContent = r && r.error === "done" ? "طلبت أمنيتك قبل." : "ما وصلت، جرب مرة ثانية.";
+        msg.hidden = false; msg.textContent = r && r.error === "done" ? "طلبت أمنيتك قبل." : r && r.error === "bad_words" ? "بابا نوئيل ما يقبل هالكلام، اكتب أمنية ثانية." : "ما وصلت، جرب مرة ثانية.";
       }).catch(function () { b.disabled = false; b.textContent = "تحقيق الأمنية"; msg.hidden = false; msg.textContent = "ما وصلت، جرب مرة ثانية."; });
   }
   function close(el) { el.classList.add("out"); setTimeout(function () { el.remove(); }, 350); }
