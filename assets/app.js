@@ -626,7 +626,7 @@
   function convRows(items) {
     return items.map(function (c) {
         if (c.kind === "group") {
-          var last = c.last_body ? (c.last_mine ? "أنت: " : c.last_sender ? esc(c.last_sender.split(" ")[0]) + ": " : "") + esc(c.last_body) : "مجموعة جديدة · " + c.members + " أعضاء";
+          var last = c.last_body ? (c.last_mine ? "أنت: " : c.last_sender ? esc(c.last_sender.split(" ")[0]) + ": " : "") + lastText(c.last_body) : "مجموعة جديدة · " + c.members + " أعضاء";
           return '<a class="conv' + (c.unread ? " unread" : "") + '" href="#gchat/' + c.id + '">' +
             '<span class="avatar group-av">' + GROUP_ICON + "</span>" +
             '<div class="conv-main"><div class="conv-top"><b>' + esc(c.name) + '</b><span class="tag special">مجموعة</span>' +
@@ -640,7 +640,7 @@
           '<div class="conv-main"><div class="conv-top"><b>' + esc(c.name) + "</b>" +
           (c.is_admin ? '<span class="tag gold">الممثل</span>' : "") +
           '<span class="conv-time">' + timeLabel(c.last_at) + "</span></div>" +
-          '<div class="conv-last">' + (c.last_mine ? "أنت: " : "") + esc(c.last_body) + "</div>" + seenLine(c.other) + "</div>" +
+          '<div class="conv-last">' + (c.last_mine ? "أنت: " : "") + lastText(c.last_body) + "</div>" + seenLine(c.other) + "</div>" +
           (c.unread ? '<b class="badge">' + c.unread + "</b>" : "") +
           "</a>";
     }).join("");
@@ -717,11 +717,16 @@
 
   function memberById(id) { return (state.members || []).filter(function (x) { return x.id === id; })[0]; }
 
+  var LIKE = "[[like]]";
+  var LIKE_SVG = '<svg class="a9-like" viewBox="0 0 64 64" aria-label="إعجاب" role="img"><defs><linearGradient id="lkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e63946"/><stop offset=".55" stop-color="#a4161a"/><stop offset="1" stop-color="#7f1013"/></linearGradient><linearGradient id="lkS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fde8c8"/></linearGradient></defs><rect x="3" y="3" width="58" height="58" rx="20" fill="url(#lkG)"/><rect x="3" y="3" width="58" height="58" rx="20" fill="none" stroke="#f3d06b" stroke-width="2.5" opacity=".9"/><path d="M24 29l7-12c1.2-2 4.3-1.6 4.8.7.4 1.8.1 3.6-.6 5.3L34 27h9.5c2.6 0 4.5 2.4 3.9 4.9l-2.6 11c-.5 2-2.2 3.4-4.3 3.4H24z" fill="url(#lkS)"/><rect x="15" y="28" width="7" height="19" rx="2.5" fill="url(#lkS)"/><circle cx="49" cy="15" r="2.2" fill="#f3d06b"/><path d="M49 9.5v3M49 17.5v3M43.5 15h3M51.5 15h3" stroke="#f3d06b" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  var HEART_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.4 3 5 6.4 5c2 0 3.4 1.1 4.1 2.3h3C14.2 6.1 15.6 5 17.6 5 21 5 23 8.4 21.6 11.7 19.5 16.4 12 21 12 21z"/></svg>';
+  function lastText(b) { return b === LIKE ? '<span class="conv-like">إعجاب</span>' : esc(b); }
   function bubble(m) {
     var time = '<div class="msg-time">' + timeLabel(m.created_at) +
       (chat.kind !== "group" && m.mine && m.read_at ? " &middot; مقروءة" : "") +
       (chat.kind === "group" && m.mine ? ' <button type="button" class="reads" data-reads="' + m.id + '"></button>' : "") + "</div>";
-    var body = '<div class="bubble">' + esc(m.body).replace(/\n/g, "<br>") + "</div>";
+    var body = (m.body === LIKE ? '<div class="bubble like">' + LIKE_SVG + "</div>" : '<div class="bubble">' + esc(m.body).replace(/\n/g, "<br>") + "</div>") +
+      '<button type="button" class="msg-heart" data-hearts="' + m.id + '" hidden></button>';
     if (chat.kind !== "group" || m.mine) {
       chat.lastSender = null;
       return '<div class="msg ' + (m.mine ? "me" : "them") + '" data-id="' + m.id + '">' + body + time + "</div>";
@@ -765,6 +770,41 @@
     $("reads").hidden = false;
   }
 
+  // ---------- قلوب الرسائل (ضغطتين على الرسالة) ----------
+  function paintHearts() {
+    var hs = chat.hearts || {};
+    Array.prototype.forEach.call(document.querySelectorAll("#chat-msgs .msg-heart"), function (b) {
+      var list = hs[b.dataset.hearts] || [];
+      b.hidden = !list.length;
+      if (!list.length) { b.innerHTML = ""; return; }
+      var mine = state.me && list.some(function (r) { return r.student_id === state.me.id; });
+      b.classList.toggle("mine", !!mine);
+      b.title = list.map(function (r) { return r.name; }).join("، ");
+      b.innerHTML = HEART_SVG + (list.length > 1 ? "<b>" + list.length + "</b>" : "");
+    });
+  }
+  function fetchHearts() {
+    if (!chat.other) return;
+    var other = chat.other, kind = chat.kind === "group" ? "group" : "dm";
+    rpc("a9_reactions", { p_token: getToken(), p_kind: kind, p_other: other }).then(function (rows) {
+      if (chat.other !== other) return;
+      var hs = {}; (rows || []).forEach(function (r) { (hs[r.message_id] = hs[r.message_id] || []).push(r); });
+      chat.hearts = hs; paintHearts();
+    }).catch(function () {});
+  }
+  function toggleHeart(msgEl) {
+    var id = Number(msgEl.dataset.id); if (!id || !state.me) return;
+    var hs = chat.hearts = chat.hearts || {}, list = hs[id] || [];
+    var had = list.some(function (r) { return r.student_id === state.me.id; });
+    hs[id] = had ? list.filter(function (r) { return r.student_id !== state.me.id; }) : list.concat([{ message_id: id, student_id: state.me.id, name: state.me.name }]);
+    paintHearts();
+    if (!had) {
+      var pop = document.createElement("span"); pop.className = "heart-pop"; pop.innerHTML = HEART_SVG;
+      var bub = msgEl.querySelector(".bubble"); (bub || msgEl).appendChild(pop);
+      setTimeout(function () { pop.remove(); }, 900);
+    }
+    rpc("a9_react", { p_token: getToken(), p_kind: chat.kind === "group" ? "group" : "dm", p_msg: id }).then(fetchHearts).catch(fetchHearts);
+  }
   function fetchChat(first) {
     if (!chat.other) return;
     var other = chat.other, kind = chat.kind;
@@ -784,6 +824,8 @@
         chat.lastId = rows[rows.length - 1].id;
       }
       if (first || nearBottom) box.scrollTop = box.scrollHeight;
+      if (first) chat.hearts = {};
+      paintHearts(); fetchHearts();
       if (kind === "group") { paintReads(); fetchReads(); }
     });
   }
@@ -888,10 +930,11 @@
   }, true);
   function closeChat() { clearInterval(chat.timer); chat.timer = null; chat.other = null; chat.info = null; }
 
-  function sendMessage(e) {
-    e.preventDefault();
+  function sendLike() { sendMessage(null, LIKE); }
+  function sendMessage(e, forced) {
+    if (e) e.preventDefault();
     var input = $("chat-input");
-    var body = input.value.trim();
+    var body = forced || input.value.trim();
     if (!body || chat.sending || !chat.other) return;
     chat.sending = true;
     var call = chat.kind === "group"
@@ -899,7 +942,7 @@
       : rpc("a9_send", { p_token: getToken(), p_to: chat.other, p_body: body });
     call.then(function (res) {
       chat.sending = false;
-      if (res && res.ok) { input.value = ""; autoGrow(); fetchChat(false); }
+      if (res && res.ok) { if (!forced) { input.value = ""; autoGrow(); } fetchChat(false); }
       else alert("ما انرسلت الرسالة.");
     }).catch(function () { chat.sending = false; alert("صار خطأ بالاتصال، الرسالة ما انرسلت."); });
   }
@@ -2714,6 +2757,20 @@
     var id = Number($("person-chat").dataset.id); closePerson(); closeDrawer(); popChat(id);
   });
   $("chat-form").addEventListener("submit", sendMessage);
+  $("chat-like").addEventListener("click", sendLike);
+  // ضغطتين على الرسالة = قلب
+  (function () {
+    var last = { id: null, t: 0 };
+    $("chat-msgs").addEventListener("pointerup", function (e) {
+      if (e.button) return;
+      var b = e.target.closest(".bubble"); if (!b) return;
+      var m = b.closest(".msg"); if (!m) return;
+      var now = Date.now();
+      if (last.id === m.dataset.id && now - last.t < 350) { last = { id: null, t: 0 }; e.preventDefault(); toggleHeart(m); return; }
+      last = { id: m.dataset.id, t: now };
+    });
+    $("chat-msgs").addEventListener("dblclick", function (e) { if (e.target.closest(".bubble")) e.preventDefault(); });
+  })();
   $("chat-msgs").addEventListener("click", function (e) {
     var p = e.target.closest("[data-person]");
     if (p) { var id = Number(p.dataset.person); loadMembers().then(function () { openPerson(id); }); return; }
