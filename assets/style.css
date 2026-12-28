@@ -1821,3 +1821,10 @@ body.pop-open { overflow: hidden; }
 .qb-online button { flex: 0 0 auto; position: relative; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; }
 .qb-online button .avatar { width: 34px; height: 34px; font-size: .8rem; }
 .qb-online button.testing::before { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid #f59e0b; }
+/* دائرة المحادثات المنسحبة */
+.msg-fab { touch-action: none; -webkit-user-select: none; user-select: none; transition: opacity .35s, transform .15s; }
+.msg-fab.faded { opacity: .45; }
+.msg-fab.faded.has { opacity: .7; }
+.msg-fab.dragging { opacity: 1; transform: scale(1.08); transition: opacity .2s, transform .15s; cursor: grabbing; animation: none; }
+.msg-fab.placed.up { bottom: auto; }
+.msg-fab, .msg-fab * { -webkit-user-drag: none; }
