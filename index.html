@@ -217,6 +217,7 @@
 
   <main id="qbquiz" class="view page narrow" hidden>
     <a href="#qbank" class="back" id="qbq-back">رجوع</a>
+    <div class="qb-online" id="qb-online" hidden></div>
     <div id="qb-quiz"></div>
   </main>
 
@@ -747,7 +748,16 @@
     </details>
   </main>
 
-  <a href="#inbox" id="home-fab" class="msg-fab" hidden aria-label="رسائل غير مقروءة">
+  <div id="pop" class="pop" hidden>
+    <div class="pop-back" data-popx="1"></div>
+    <section class="pop-panel" id="pop-panel" role="dialog" aria-label="المحادثات">
+      <div class="pop-listwrap" id="pop-listwrap">
+        <div class="pop-head"><b>المحادثات</b><a href="#inbox" class="pop-all">كل الرسائل</a><button type="button" class="pop-x" data-popx="1" aria-label="سكّر">&times;</button></div>
+        <div id="pop-list" class="pop-list"></div>
+      </div>
+    </section>
+  </div>
+  <a href="#inbox" id="home-fab" class="msg-fab" hidden aria-label="المحادثات">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-4 3v-3H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>
       <b id="home-fab-n"></b>
     </a>
