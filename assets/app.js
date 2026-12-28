@@ -2643,7 +2643,49 @@
   $("qb-quiz").addEventListener("click", onQuizClick);
   $("qb-list").addEventListener("click", onQbankClick);
   $("qb-online").addEventListener("click", function (e) { var b = e.target.closest("[data-onl]"); if (b) popChat(Number(b.dataset.onl)); });
-  $("home-fab").addEventListener("click", function (e) { e.preventDefault(); popList(); });
+  // دائرة المحادثات: تنسحب لأي مكان، ومكانها ينحفظ، وتصير شفافة من توقف
+  (function () {
+    var f = $("home-fab"), KEY = "a9:fab-pos", drag = null, moved = false, idle = null;
+    f.setAttribute("draggable", "false");
+    f.addEventListener("dragstart", function (e) { e.preventDefault(); });
+    function clamp(x, y) {
+      var w = f.offsetWidth || 56, h = f.offsetHeight || 56;
+      return [Math.max(6, Math.min(window.innerWidth - w - 6, x)), Math.max(6, Math.min(window.innerHeight - h - 6, y))];
+    }
+    function place(x, y) { var c = clamp(x, y); f.style.left = c[0] + "px"; f.style.top = c[1] + "px"; f.style.right = "auto"; f.style.bottom = "auto"; f.classList.add("placed"); return c; }
+    function rest() { clearTimeout(idle); f.classList.remove("faded"); idle = setTimeout(function () { f.classList.add("faded"); }, 1500); }
+    try { var sp = JSON.parse(localStorage.getItem(KEY) || "null"); if (sp) place(sp[0] * window.innerWidth, sp[1] * window.innerHeight); } catch (e) {}
+    rest();
+    f.addEventListener("pointerdown", function (e) {
+      if (e.button) return;
+      if (e.pointerType === "mouse") e.preventDefault();
+      var r = f.getBoundingClientRect();
+      drag = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, sx: e.clientX, sy: e.clientY }; moved = false;
+      clearTimeout(idle); f.classList.remove("faded");
+    });
+    window.addEventListener("pointermove", function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!moved && Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) < 8) return;
+      if (!moved) { moved = true; try { f.setPointerCapture(e.pointerId); } catch (er) {} f.classList.add("dragging"); }
+      e.preventDefault();
+      place(e.clientX - drag.dx, e.clientY - drag.dy);
+    });
+    function end(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      drag = null; f.classList.remove("dragging");
+      if (moved) {
+        var r = f.getBoundingClientRect();
+        try { localStorage.setItem(KEY, JSON.stringify([r.left / window.innerWidth, r.top / window.innerHeight])); } catch (er) {}
+      }
+      rest();
+    }
+    window.addEventListener("pointerup", end); window.addEventListener("pointercancel", end);
+    f.addEventListener("click", function (e) { e.preventDefault(); if (moved) { moved = false; return; } popList(); });
+    f.addEventListener("mouseenter", function () { clearTimeout(idle); f.classList.remove("faded"); });
+    f.addEventListener("mouseleave", rest);
+    window.addEventListener("resize", function () { if (f.classList.contains("placed")) { var r = f.getBoundingClientRect(); place(r.left, r.top); } });
+    window.A9FabRest = rest;
+  })();
   $("pop").addEventListener("click", function (e) { if (e.target.closest("[data-popx]")) closePop(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && pop.open && $("person").hidden !== false) closePop(); });
   $("qb-list").addEventListener("change", onQbankChange);
