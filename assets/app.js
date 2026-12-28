@@ -1771,7 +1771,37 @@
       return '<span class="fh-chip' + (i === ni ? " on" : "") + (past ? " past" : "") + '"><b>' + dt.getDate() + "/" + (dt.getMonth() + 1) + "</b><i>" + esc(f.short) + "</i></span>";
     }).join("");
   }
+  // ---------- القاعة ورقم الجلوس ----------
+  var mySeat = null;
+  function loadSeat() {
+    if (mySeat) return Promise.resolve(mySeat);
+    return rpc("a9_my_seat", { p_token: getToken() }).then(function (r) { if (r && r.ok) mySeat = r; return mySeat; }).catch(function () { return null; });
+  }
+  function renderSeatMini() {
+    loadSeat().then(function (r) {
+      var el = $("fh-seat"); if (!el) return;
+      if (!r) { el.hidden = true; return; }
+      el.hidden = false;
+      el.innerHTML = '<span>قاعتك</span><b>' + esc(r.hall) + '</b><span class="fh-dot">&middot;</span><span>رقم الجلوس</span><b class="fh-num">' + r.seat + "</b>";
+    });
+  }
+  function renderSeat() {
+    var el = $("finals-seat");
+    loadSeat().then(function (r) {
+      if (!r) { el.hidden = true; return; }
+      el.hidden = false;
+      el.innerHTML = '<div class="seat-head"><div><span class="grade-label">قاعتك</span><div class="seat-hall">' + esc(r.hall) + '</div></div>' +
+        '<div class="seat-no"><span>رقم الجلوس</span><b>' + r.seat + "</b></div></div>" +
+        '<div class="seat-map"><img src="' + esc(r.map) + '" alt="خريطة ' + esc(r.hall) + '" loading="lazy" />' +
+        (r.x != null ? '<span class="seat-pin" style="left:' + r.x + "%;top:" + r.y + '%"></span>' : "") + "</div>" +
+        '<p class="note">مكانك معلّم بالدائرة على خريطة القاعة.</p>' +
+        (r.mates && r.mates.length ? '<div class="seat-mates"><span class="grade-label">وياك بنفس القاعة من المجموعة</span><div>' +
+          r.mates.map(function (m) { return '<span class="seat-mate">' + esc(m.name.split(" ").slice(0, 2).join(" ")) + " <b>" + m.seat + "</b></span>"; }).join("") + "</div></div>" : "") +
+        '<a class="btn ghost seat-pdf" href="assets/halls-fifth.pdf" target="_blank" rel="noopener">ملف القاعات الكامل</a>';
+    });
+  }
   function renderFinals() {
+    renderSeat();
     var ni = nextFinal();
     if (ni < 0) $("finals-next").innerHTML = '<p class="note center-text">خلصت الامتحانات، الله يوفقكم</p>';
     else {
@@ -2619,7 +2649,7 @@
   }
 
   function renderHome() {
-    renderExamMini(); renderSlotsMini(); renderFinalsMini(); renderQbMini();
+    renderExamMini(); renderSlotsMini(); renderFinalsMini(); renderSeatMini(); renderQbMini();
     if (window.A9L) window.A9L.mini();
     refreshXoBadge();
     loadMyGrades().then(renderEntMini).catch(function () {});
