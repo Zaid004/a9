@@ -1874,3 +1874,12 @@ body.pop-open { overflow: hidden; }
 .seat-pdf { display: block; text-align: center; margin-top: 12px; }
 .seat-pin { width: 24px; height: 24px; margin: -12px 0 0 -12px; }
 .seat-pdf { text-decoration: none; }
+/* ---------- تسقيط الخيارات ---------- */
+.qb-orow { display: flex; gap: 6px; align-items: stretch; }
+.qb-orow .qb-opt { flex: 1; min-width: 0; }
+.qb-strike { flex: 0 0 38px; border-radius: 12px; border: 1.5px dashed var(--border); background: transparent; color: var(--muted); cursor: pointer; display: grid; place-items: center; padding: 0; transition: background .15s, color .15s, border-color .15s; }
+.qb-strike svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.qb-strike.on { border-style: solid; border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+.qb-opt.struck { opacity: .45; cursor: default; background: var(--bg); }
+.qb-opt.struck span { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--primary); }
+.qb-opt.struck b { text-decoration: line-through; }

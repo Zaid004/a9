@@ -1822,7 +1822,7 @@
   }
 
   // ---------- بنك الأسئلة ----------
-  var qb = { lectures: null, quiz: null, ans: {}, i: 0, review: null, admin: null, tab: "att" };
+  var qb = { lectures: null, quiz: null, ans: {}, i: 0, review: null, admin: null, tab: "att", strike: {} };
   var SUBJ_AR = { gyn: "النسائية", obs: "التوليد", vid: "Videos", ortho: "الكسور", eye: "العيون", ent: "ENT" };
   var L = ["A", "B", "C", "D", "E", "F"];
   function qbPart(l) { return l.subject === "gyn" && (l.part === "obs" || l.part === "vid") ? l.part : l.subject; }
@@ -2092,13 +2092,16 @@
     var z = qb.quiz, ls = z.lectures;
     return '<h1 class="qb-h">' + (z.hy ? "الأسئلة الأهم" : z.wrong ? "إعادة الأسئلة الغلط" : z.saved ? "الأسئلة المحفوظة" : z.firstWrong ? "الأسئلة الخاطئة" : ls.length === 1 ? esc(ls[0].title) : "اختبار " + ls.length + " محاضرات") + '</h1><p class="sub">' + (z.onlyNew ? "الأسئلة اللي ما جاوبتها من قبل · " : "") + (z.hy ? z.questions.length + " سؤال من امتحانات طب بغداد والأسئلة المكررة، من " + ls.length + " محاضرة" : ls.map(function (l) { return esc(qbTitle(l)); }).join(" · ")) + "</p>";
   }
+  var STRIKE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7.5c.6-1.6 2.3-2.5 4.6-2.5 2.6 0 4.4 1.2 4.4 3M17 16.5c-.6 1.6-2.4 2.5-5 2.5-2.7 0-4.6-1.2-4.9-3.2"/><path d="M4 12h16"/></svg>';
   function qCard(q, k, review) {
     var v = qb.res[q.id], got = !!v, multi = qb.quiz.lectures.length > 1;
     return '<section class="card qb-q' + (got ? " rev " + (v.correct ? "ok" : "bad") : "") + '"><div class="qb-src">' + (multi ? '<span class="tag soft">' + esc(qbTitle(qb.quiz.lecs[q.lecture])) + "</span>" : "") + srcTag(q.source) +
       (got ? '<span class="tag ' + (v.correct ? "preg" : "exam") + '">' + (v.correct ? "صح" : "غلط") + "</span>" : "") + saveBtn(q.id) + '</div><p class="qb-stem" dir="ltr">' + (review ? (k + 1) + ". " : "") + esc(q.stem) + '</p><div class="qb-opts" dir="ltr">' +
       q.perm.map(function (o, j) {
         var cls = got ? (o === v.answer ? " right" : o === v.chosen ? " wrong" : " dim") : "";
-        return '<button type="button" class="qb-opt' + cls + '" data-qopt="' + o + '"' + (got || review ? " disabled" : "") + "><b>" + L[j] + "</b><span>" + esc(q.options[o]) + "</span></button>";
+        var live = !got && !review, st = live && qb.strike[q.id] && qb.strike[q.id][o];
+        var btn = '<button type="button" class="qb-opt' + cls + (st ? " struck" : "") + '" data-qopt="' + o + '"' + (got || review ? " disabled" : "") + "><b>" + L[j] + "</b><span>" + esc(q.options[o]) + "</span></button>";
+        return live ? '<div class="qb-orow">' + btn + '<button type="button" class="qb-strike' + (st ? " on" : "") + '" data-qstrike="' + o + '" aria-label="' + (st ? "رجّع الخيار" : "سقّط الخيار") + '" title="' + (st ? "رجّع الخيار" : "سقّط الخيار") + '">' + STRIKE_SVG + "</button></div>" : btn;
       }).join("") + "</div>" + (got ? statLine(v.stat) + expHtml(v) : "") + "</section>";
   }
   function renderQuiz() {
@@ -2126,8 +2129,18 @@
   function onQuizClick(e) {
     var b = e.target.closest("button"); if (b && b.dataset.qsave) { toggleSave(b); return; } if (b && b.dataset.qsavedquiz) { startSaved(); return; } if (b && b.dataset.qwrong) { startWrong(); return; } if (!b || !qb.quiz) return;
     var qs = qb.quiz.questions;
+    if (b.dataset.qstrike != null) {
+      var sq = qs[qb.i]; if (qb.res[sq.id]) return;
+      var so = b.dataset.qstrike, m = qb.strike[sq.id] = qb.strike[sq.id] || {};
+      if (m[so]) delete m[so]; else m[so] = true;
+      var row = b.closest(".qb-orow"), ob = row && row.querySelector(".qb-opt");
+      b.classList.toggle("on", !!m[so]); if (ob) ob.classList.toggle("struck", !!m[so]);
+      b.setAttribute("aria-label", m[so] ? "رجّع الخيار" : "سقّط الخيار"); b.title = b.getAttribute("aria-label");
+      return;
+    }
     if (b.dataset.qopt != null) {
       var q = qs[qb.i]; if (qb.res[q.id] || qb.busy) return;
+      if (b.classList.contains("struck")) return;
       var chosen = Number(b.dataset.qopt); qb.busy = true; b.classList.add("on");
       rpc("a9_qb_answer", { p_token: getToken(), p_attempt: qb.quiz.attempt, p_question: q.id, p_chosen: chosen }).then(function (r) {
         qb.busy = false;
