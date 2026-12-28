@@ -52,10 +52,15 @@
 
   function loading(on) { $("loading").hidden = !on; }
 
-  function syncFab() { var f = $("home-fab"); if (f) f.hidden = !(state.unread > 0 && !$("home").hidden); }
+  function syncFab() {
+    var f = $("home-fab"); if (!f) return;
+    var on = !!state.me && (!$("home").hidden || !$("qbank").hidden || !$("qbquiz").hidden || !$("lectures").hidden || !$("exam").hidden);
+    f.hidden = !on; f.classList.toggle("has", state.unread > 0); f.classList.toggle("up", !$("qbank").hidden);
+  }
   function show(id) {
     ["login", "home", "gyn", "admin", "me", "inbox", "chat", "log", "ent", "rot-gyn", "consult", "new", "exam", "examlist", "finals", "lectures", "qbank", "qbquiz", "xo", "xoplay", "games", "walls", "wallplay", "houses", "houseplay", "devil", "devilplay", "cards", "cardplay"].forEach(function (v) { var el = $(v); if (el) el.hidden = v !== id; });
     syncFab();
+    if (id === "qbquiz") updateQbOnline();
     window.scrollTo(0, 0);
   }
 
@@ -557,6 +562,7 @@
     if (!document.hidden) rpc("a9_ping", { p_token: getToken() }).catch(function () {});
     if (!document.hidden) loadPresence().then(refreshPresenceViews);
     if (!document.hidden && location.hash.indexOf("#qbank") === 0) loadQbLive();
+    if (!document.hidden && !$("qbquiz").hidden) updateQbOnline();
   }
 
   // ---------- presence (للممثل بس) ----------
@@ -608,16 +614,17 @@
     unreadTimer = setInterval(pollUnread, 30000);
   }
 
-  function openInbox() {
-    loading(true);
+  function loadConvs() {
     var dms = Promise.all([loadPresence(), loadMembers().catch(function () {})]).then(function () { return rpc("a9_conversations", { p_token: getToken() }); });
     var groups = rpc("a9_group_list", { p_token: getToken() }).catch(function () { return []; });
-    Promise.all([dms, groups]).then(function (res) {
-      loading(false);
-      var items = (res[0] || []).map(function (c) { c.kind = "dm"; return c; })
+    return Promise.all([dms, groups]).then(function (res) {
+      return (res[0] || []).map(function (c) { c.kind = "dm"; return c; })
         .concat((res[1] || []).map(function (g) { g.kind = "group"; return g; }))
         .sort(function (a, b) { return new Date(b.last_at) - new Date(a.last_at); });
-      $("inbox-list").innerHTML = items.length ? items.map(function (c) {
+    });
+  }
+  function convRows(items) {
+    return items.map(function (c) {
         if (c.kind === "group") {
           var last = c.last_body ? (c.last_mine ? "أنت: " : c.last_sender ? esc(c.last_sender.split(" ")[0]) + ": " : "") + esc(c.last_body) : "مجموعة جديدة · " + c.members + " أعضاء";
           return '<a class="conv' + (c.unread ? " unread" : "") + '" href="#gchat/' + c.id + '">' +
@@ -636,7 +643,13 @@
           '<div class="conv-last">' + (c.last_mine ? "أنت: " : "") + esc(c.last_body) + "</div>" + seenLine(c.other) + "</div>" +
           (c.unread ? '<b class="badge">' + c.unread + "</b>" : "") +
           "</a>";
-      }).join("") : '<p class="sub center-text" style="padding:24px 16px">ماكو رسائل بعد. اضغط "محادثة جديدة" حتى تبدي.</p>';
+    }).join("");
+  }
+  function openInbox() {
+    loading(true);
+    loadConvs().then(function (items) {
+      loading(false);
+      $("inbox-list").innerHTML = items.length ? convRows(items) : '<p class="sub center-text" style="padding:24px 16px">ماكو رسائل بعد. اضغط "محادثة جديدة" حتى تبدي.</p>';
       pollUnread();
     }).catch(function () { loading(false); $("inbox-list").innerHTML = '<p class="error" style="margin:16px">ما گدرنا نجيب الرسائل.</p>'; });
   }
@@ -827,6 +840,52 @@
   }
   function closeGroupInfo() { $("ginfo").hidden = true; }
 
+  // ---------- المحادثات بنافذة منبثقة فوق الصفحة الحالية ----------
+  var pop = { open: false, mode: null, fromList: false, home: null };
+  function popShow() {
+    if (!pop.open) { pop.open = true; $("pop").hidden = false; document.body.classList.add("pop-open"); }
+  }
+  function chatBackHome() {
+    var c = $("chat");
+    if (pop.home && c.parentNode !== pop.home.parent) { pop.home.parent.insertBefore(c, pop.home.next); c.hidden = true; }
+  }
+  function popList() {
+    popShow(); closeChat(); chatBackHome();
+    pop.mode = "list"; $("pop-listwrap").hidden = false;
+    $("pop-list").innerHTML = '<p class="note center-text" style="padding:20px">دا نجيب المحادثات...</p>';
+    loadConvs().then(function (items) {
+      if (pop.mode !== "list") return;
+      $("pop-list").innerHTML = items.length ? convRows(items) : '<p class="sub center-text" style="padding:24px 16px">ماكو رسائل بعد.</p>';
+      pollUnread();
+    }).catch(function () { $("pop-list").innerHTML = '<p class="error" style="margin:16px">ما گدرنا نجيب المحادثات.</p>'; });
+  }
+  function popChat(id, group, fromList) {
+    if (!$("chat").hidden && !pop.open) { location.hash = (group ? "gchat/" : "chat/") + id; return; }
+    popShow(); pop.mode = "chat"; pop.fromList = !!fromList;
+    var c = $("chat");
+    if (!pop.home) pop.home = { parent: c.parentNode, next: c.nextSibling };
+    $("pop-listwrap").hidden = true;
+    $("pop-panel").appendChild(c); c.hidden = false;
+    if (group) openGroupChat(id); else openChat(id);
+  }
+  function closePop() {
+    if (!pop.open) return;
+    closeChat(); chatBackHome();
+    pop.open = false; pop.mode = null; $("pop").hidden = true; document.body.classList.remove("pop-open");
+    pollUnread();
+  }
+  document.addEventListener("click", function (e) {
+    if (!state.me) return;
+    var back = e.target.closest(".chat-back");
+    if (back && pop.open && pop.mode === "chat") { e.preventDefault(); if (pop.fromList) popList(); else closePop(); return; }
+    var a = e.target.closest('a[href^="#chat/"], a[href^="#gchat/"]');
+    if (!a) return;
+    var h = location.hash.replace("#", "").split("/")[0];
+    if ((h === "chat" || h === "gchat") && !pop.open) return;
+    e.preventDefault();
+    var m = a.getAttribute("href").match(/^#(g?chat)\/(\d+)/);
+    if (m) popChat(Number(m[2]), m[1] === "gchat", !!a.closest("#pop-list"));
+  }, true);
   function closeChat() { clearInterval(chat.timer); chat.timer = null; chat.other = null; chat.info = null; }
 
   function sendMessage(e) {
@@ -1016,6 +1075,7 @@
 
   // ---------- routing ----------
   function route() {
+    closePop();
     if (!state.me) return showLogin();
     var parts = location.hash.replace("#", "").split("/");
     var h = parts[0];
@@ -1739,7 +1799,7 @@
       if (!qb.pick || qb.pickSubj !== subj) { qb.pick = {}; qb.pickSubj = subj; }
       var plist = mine.map(qbPart).filter(function (x, i, a) { return a.indexOf(x) === i; });
       if (plist.indexOf(qb.part) === -1) qb.part = plist[0];
-      $("qb-list").innerHTML = mine.length ? hyCard(mine) +
+      $("qb-list").innerHTML = mine.length ? '<div id="qb-hywrap">' + hyCard(mine) + "</div>" +
         (parts > 1 ? '<div class="qb-ptabs" id="qb-ptabs" role="tablist">' + plist.map(function (pt) {
           return '<button type="button" role="tab" data-qpart="' + pt + '"></button>';
         }).join("") + "</div>" : "") +
@@ -1771,14 +1831,30 @@
     var all = sum("hy", mine); if (!all) return "";
     var gyn = mine.filter(function (l) { return l.part === "gyn"; }), obs = mine.filter(function (l) { return l.part === "obs" || l.part === "vid"; });
     var done = sum("hy_done", mine), pc = Math.round(done / all * 100);
-    var chip = function (part, label, ls) { var n = sum("hy", ls); return n ? '<button type="button" class="qb-hychip" data-qhy="' + part + '">' + label + ' <bdi dir="ltr">' + n + "</bdi></button>" : ""; };
+    var chip = function (part, label, ls) { var n = sum("hy", ls) - (qb.hyNew ? Math.min(sum("hy", ls), sum("hy_done", ls)) : 0); return sum("hy", ls) ? '<button type="button" class="qb-hychip" data-qhy="' + part + '"' + (n ? "" : " disabled") + ">" + label + ' <bdi dir="ltr">' + n + "</bdi></button>" : ""; };
     return '<section class="qb-hy"><div class="qb-hyhead"><b>الأسئلة الأهم</b><span>أسئلة امتحانات طب بغداد والأسئلة المكررة بأكثر من مصدر. خلصها قبل البقية.</span></div>' +
       '<div class="qb-hybar"><i style="width:' + pc + '%"></i></div><div class="qb-hyprog">مريت على <bdi dir="ltr">' + done + "/" + all + "</bdi></div>" +
+      (done && done < all ? '<label class="qb-hynew"><input type="checkbox" data-qhynew="1"' + (qb.hyNew ? " checked" : "") + " /> بس اللي ما امتحنت بيها</label>" : "") +
       '<div class="qb-hychips">' + chip("all", "الكل", mine) + (gyn.length && obs.length ? chip("gyn", "النسائية", gyn) + chip("obs", "التوليد", obs) : "") + "</div></section>";
   }
   function startHy(part) {
     qb.hypart = part;
-    beginQuiz(rpc("a9_qb_start_hy", { p_token: getToken(), p_subject: qb.subj, p_part: part === "all" ? null : part }), null);
+    beginQuiz(rpc("a9_qb_start_hy", { p_token: getToken(), p_subject: qb.subj, p_part: part === "all" ? null : part, p_only_new: !!qb.hyNew }), null);
+  }
+  // المتصلين هسه وإنت تمتحن (اللي يختبرون عليهم إطار ذهبي)، اضغط على أي واحد تنفتح محادثته
+  function updateQbOnline() {
+    if (!state.me) return;
+    Promise.all([loadPresence(), loadMembers().catch(function () { return []; }), rpc("a9_qb_live", { p_token: getToken() }).catch(function () { return []; })]).then(function (res) {
+      var box = $("qb-online"); if (!box) return;
+      var testing = {}; (res[2] || []).forEach(function (r) { testing[r.id] = r.label; });
+      var on = (state.members || []).filter(function (m) { return m.id !== state.me.id && presence[m.id] && presence[m.id].online; });
+      on.sort(function (a, b) { return (testing[b.id] ? 1 : 0) - (testing[a.id] ? 1 : 0); });
+      box.hidden = !on.length;
+      box.innerHTML = on.length ? '<span><i class="live-dot"></i>متصلين هسه ' + on.length + "</span>" + on.map(function (m) {
+        var t = testing[m.id];
+        return '<button type="button" class="' + (t ? "testing" : "") + '" data-onl="' + m.id + '" title="' + esc(m.name + (t ? " · يختبر: " + t : "")) + '" aria-label="' + esc(m.name) + '">' + avatar(m) + "</button>";
+      }).join("") : "";
+    }).catch(function () {});
   }
   function loadQbLive() {
     var box = $("qb-live"); if (!box) return;
@@ -1896,6 +1972,9 @@
     }
     bar.innerHTML = '<button type="button" class="btn" data-qstart="all">' + (done ? "جاوبت كل أسئلتها، أعدها كلها · " + n + " سؤال" : "ابدأ الاختبار · " + n + " سؤال" + of) + "</button>" + fwBtn;
   }
+  function onQbankChange(e) {
+    if (e.target.dataset && e.target.dataset.qhynew) { qb.hyNew = e.target.checked; var w = $("qb-hywrap"); if (w && qb.mine) w.innerHTML = hyCard(qb.mine); }
+  }
   function onQbankClick(e) {
     var b = e.target.closest("button"); if (!b) return;
     if (b.dataset.qpart) { qb.part = b.dataset.qpart; renderQbLecs(); return; }
@@ -1917,7 +1996,7 @@
     loading(true);
     call.then(function (r) {
       loading(false);
-      if (!r || !r.ok) { alert(r && r.error === "no_mistakes" ? "ماكو أسئلة غلط، عاشت إيدك." : r && r.error === "no_saved" ? "ما حفظت أسئلة بعد." : r && r.error === "no_first_wrong" ? "ماكو أسئلة غلطت بيها بهالمحاضرات." : "ما لگينا أسئلة."); return; }
+      if (!r || !r.ok) { alert(r && r.error === "no_mistakes" ? "ماكو أسئلة غلط، عاشت إيدك." : r && r.error === "no_saved" ? "ما حفظت أسئلة بعد." : r && r.error === "no_new" ? "امتحنت بكل هالأسئلة من قبل." : r && r.error === "no_first_wrong" ? "ماكو أسئلة غلطت بيها بهالمحاضرات." : "ما لگينا أسئلة."); return; }
       if (!qb.saved) loadQbSaved().then(function () { if (qb.quiz && location.hash === "#qbtest") renderQuiz(); });
       r.questions.forEach(function (q) { q.perm = shuffle(q.options.map(function (_, k) { return k; })); });
       var lecs = {}; r.lectures.forEach(function (l) { lecs[l.id] = l; });
@@ -2563,12 +2642,17 @@
   $("consult").addEventListener("click", onConsultClick);
   $("qb-quiz").addEventListener("click", onQuizClick);
   $("qb-list").addEventListener("click", onQbankClick);
+  $("qb-online").addEventListener("click", function (e) { var b = e.target.closest("[data-onl]"); if (b) popChat(Number(b.dataset.onl)); });
+  $("home-fab").addEventListener("click", function (e) { e.preventDefault(); popList(); });
+  $("pop").addEventListener("click", function (e) { if (e.target.closest("[data-popx]")) closePop(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && pop.open && $("person").hidden !== false) closePop(); });
+  $("qb-list").addEventListener("change", onQbankChange);
   // النكز: رسالة بالمحادثة الخاصة، وبعدها تنفتح المحادثة
   $("qb-live").addEventListener("click", function (e) {
     var b = e.target.closest("[data-poke]"); if (!b || b.disabled) return;
     var id = Number(b.dataset.poke); b.disabled = true; b.textContent = "...";
     rpc("a9_poke", { p_token: getToken(), p_to: id }).then(function (r) {
-      if (r && r.ok || (r && r.error === "wait")) { location.hash = "#chat/" + id; return; }
+      if (r && r.ok || (r && r.error === "wait")) { b.disabled = false; b.textContent = "نكز"; popChat(id); return; }
       alert(r && r.error === "not_testing" ? "خلص اختباره هسه." : "ما گدرنا ننكزه، جرب مرة ثانية.");
       loadQbLive();
     }).catch(function () { alert("ما گدرنا ننكزه، جرب مرة ثانية."); b.disabled = false; b.textContent = "نكز"; });
@@ -2585,7 +2669,7 @@
   });
   bindGalleryHold();
   $("person-chat").addEventListener("click", function () {
-    var id = $("person-chat").dataset.id; closePerson(); closeDrawer(); location.hash = "chat/" + id;
+    var id = Number($("person-chat").dataset.id); closePerson(); closeDrawer(); popChat(id);
   });
   $("chat-form").addEventListener("submit", sendMessage);
   $("chat-msgs").addEventListener("click", function (e) {
