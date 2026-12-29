@@ -2254,8 +2254,39 @@
       '<span class="gcell"><b class="gval">' + fmtNum(g) + '</b><span class="mini-bar"><i style="width:' + pct(g, mx) + '%"></i></span></span></div>';
   }
 
+  // اختيار كوز معيّن بتبويب الاختبارات اليومية للعيون
+  var eyeGroup, eyePick = "";
+  function drawEyePick() {
+    var box = $("eyeq-pick"), on = exam.subj === "quiz:eye";
+    box.hidden = !on || exam.sort === "grp";
+    if (!on) return;
+    box.innerHTML = '<button type="button" data-eyeq=""' + (eyePick ? "" : ' class="on"') + '>المجموع</button>' + EYE_Q.map(function (q) {
+      return '<button type="button" data-eyeq="' + q[0] + '"' + (eyePick === q[0] ? ' class="on"' : "") + '>كوز ' + q[2] + "<small>د. " + q[3] + "</small></button>";
+    }).join("");
+  }
   function loadExamGroup() {
     var s = exam.subj;
+    drawEyePick();
+    if (s !== "quiz:eye" || !eyePick) $("exam-group-h").textContent = "مجموعتنا";
+    if (s === "quiz:eye" && eyePick) {
+      var k = eyePick, drawQ = function (rows) {
+        if (exam.subj !== s || eyePick !== k) return;
+        var list = rows.map(function (x) { var v = x.detail ? x.detail[k] : null; return { id: x.id, name: x.name, grade: v == null ? null : v, max_grade: 10 }; });
+        list.sort(function (a, b) { return a.grade == null ? (b.grade == null ? byName(a, b) : 1) : b.grade == null ? -1 : (b.grade - a.grade) || byName(a, b); });
+        var rank = 0, prev, i = 0;
+        var ranked = list.map(function (x) { i++; if (x.grade !== prev) { rank = i; prev = x.grade; } return Object.assign({ rank: x.grade == null ? "—" : rank }, x); });
+        if (exam.sort === "abc") ranked.sort(byName);
+        $("exam-group-h").hidden = $("exam-group").hidden = exam.sort === "grp";
+        $("exam-group").innerHTML = ranked.map(function (x) {
+          var m = memberById(x.id) || x;
+          return gradeRow(x.rank, { id: x.id, name: x.name, avatar: m.avatar }, x.grade, 10, state.me && x.id === state.me.id, false);
+        }).join("");
+      };
+      if (eyeGroup) return drawQ(eyeGroup);
+      rpc("a9_eye_quiz_group", { p_token: getToken() }).then(function (rows) { eyeGroup = rows || []; drawQ(eyeGroup); })
+        .catch(function () { $("exam-group").innerHTML = '<p class="error" style="margin:16px">ما گدرنا نجيب درجات الكوز.</p>'; });
+      return;
+    }
     var draw = function (rows) {
       if (exam.subj !== s) return;
       var rank = 0, prev = null, i = 0;
@@ -2273,7 +2304,7 @@
   }
 
   function loadExamStage() {
-    var s = exam.subj, rot = exPart(s) === "rot";
+    var s = exam.subj, rot = exPart(s) === "rot" || (s === "quiz:eye" && !!eyePick);
     ["exam-stage-h", "stage-search", "exam-stage"].forEach(function (id) { $(id).hidden = rot; });
     if (rot) { $("stage-more").hidden = true; $("exam-chart").hidden = true; return; }
     if (exam.stage[s]) return drawStage();
@@ -2760,6 +2791,11 @@
     renderExam();
   });
   $("stage-more").addEventListener("click", function () { exam.showAll = true; drawStage(); });
+  $("eyeq-pick").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-eyeq]"); if (!b) return;
+    eyePick = b.dataset.eyeq; loadExamGroup(); loadExamStage();
+    $("exam-group-h").textContent = eyePick ? "مجموعتنا · " + b.firstChild.textContent : "مجموعتنا";
+  });
   $("notif-row").addEventListener("click", onNotifRow);
   $("intro-notif").addEventListener("click", onIntroNotif);
   $("intro-close").addEventListener("click", closeIntro);
