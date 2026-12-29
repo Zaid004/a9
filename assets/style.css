@@ -1908,3 +1908,9 @@ body.pop-open { overflow: hidden; }
 .exam-kinds.n4 { grid-template-columns: repeat(2, 1fr); }
 .eyeq-c i { font-style: normal; font-size: .68rem; color: var(--muted); }
 .eyeq-c em { font-style: normal; font-size: .74rem; font-weight: 600; color: var(--text); }
+.eyeq-pick { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 8px; margin-top: 14px; scrollbar-width: none; }
+.eyeq-pick::-webkit-scrollbar { display: none; }
+.eyeq-pick button { flex: none; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-weight: 700; font-size: .85rem; cursor: pointer; }
+.eyeq-pick button small { font-weight: 500; font-size: .7rem; color: var(--muted); }
+.eyeq-pick button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.eyeq-pick button.on small { color: rgba(255,255,255,.85); }
