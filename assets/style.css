@@ -1883,3 +1883,18 @@ body.pop-open { overflow: hidden; }
 .qb-opt.struck { opacity: .45; cursor: default; background: var(--bg); }
 .qb-opt.struck span { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--primary); }
 .qb-opt.struck b { text-decoration: line-through; }
+/* ---------- فلتر أسئلة طب بغداد والوزاري ---------- */
+.qb-past { margin-top: 10px; padding: 10px 12px 12px; border-radius: 16px; border: 1.5px solid #e6c46a; background: linear-gradient(135deg, #fff8e6, #fdf0cf); }
+.qb-past-h { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.qb-past-h b { color: #7a4b00; }
+.qb-past-h span { font-size: .8rem; color: var(--muted); }
+.qb-past-note { font-size: .76rem; color: #9a6a00; margin: -4px 0 8px; }
+.qb-past .btn { background: #b7791f; }
+.qb-past .btn.ghost { background: #fff; color: #7a4b00; border-color: #e6c46a; }
+.qb-past.locked .btn { background: #9ca3af; color: #fff; }
+.qb-past.locked .btn.ghost { background: #f3f4f6; color: #6b7280; border-color: #d1d5db; }
+.qb-lock { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; vertical-align: -3px; margin-inline-end: 4px; flex-shrink: 0; }
+.qb-past-h .qb-lock { color: #7a4b00; }
+.qb-toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); z-index: 80; display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: #1f2937; color: #fff; font-weight: 700; font-size: .9rem; box-shadow: 0 8px 20px rgba(0,0,0,.3); transition: opacity .4s; }
+.qb-toast svg { width: 18px; height: 18px; fill: none; stroke: #fbbf24; stroke-width: 2; }
+.qb-toast.out { opacity: 0; }
