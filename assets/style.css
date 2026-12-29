@@ -1906,3 +1906,5 @@ body.pop-open { overflow: hidden; }
 .eyeq-c span { font-size: .72rem; color: var(--muted); }
 .eyeq-c.miss b { color: var(--muted); }
 .exam-kinds.n4 { grid-template-columns: repeat(2, 1fr); }
+.eyeq-c i { font-style: normal; font-size: .68rem; color: var(--muted); }
+.eyeq-c em { font-style: normal; font-size: .74rem; font-weight: 600; color: var(--text); }
