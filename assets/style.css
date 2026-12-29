@@ -1898,3 +1898,11 @@ body.pop-open { overflow: hidden; }
 .qb-toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); z-index: 80; display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: #1f2937; color: #fff; font-weight: 700; font-size: .9rem; box-shadow: 0 8px 20px rgba(0,0,0,.3); transition: opacity .4s; }
 .qb-toast svg { width: 18px; height: 18px; fill: none; stroke: #fbbf24; stroke-width: 2; }
 .qb-toast.out { opacity: 0; }
+/* تفاصيل اختبارات العيون اليومية */
+.eyeq { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border); text-align: start; }
+.eyeq-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin-top: 8px; }
+.eyeq-c { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); }
+.eyeq-c b { font-size: 1.15rem; color: var(--primary); }
+.eyeq-c span { font-size: .72rem; color: var(--muted); }
+.eyeq-c.miss b { color: var(--muted); }
+.exam-kinds.n4 { grid-template-columns: repeat(2, 1fr); }

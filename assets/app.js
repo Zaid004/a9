@@ -1672,10 +1672,10 @@
   }
 
   // ---------- midterm results ----------
-  var EXAMS = ["sai", "rest", "rot", "mid1"];
-  var GRADE_TABS = { "sai:gyn": "سعي النسائية", "rest:gyn": "سعي النسائية بدون المد", "rot:ent": "نهاية روتة ENT", "mid1:ent": "مد ENT", "mid1:eye": "مد العيون", "mid1:ortho": "مد الكسور", "mid1:gyn": "مد النسائية" };
-  var SUBJ_EXAMS = { gyn: ["sai:gyn", "rest:gyn", "mid1:gyn"], ent: ["rot:ent", "mid1:ent"], eye: ["mid1:eye"], ortho: ["mid1:ortho"] };
-  var KIND_AR = { sai: "السعي", rest: "بدون المد", rot: "نهاية الروتة", mid1: "المد" };
+  var EXAMS = ["sai", "rest", "rot", "mid1", "course", "quiz"];
+  var GRADE_TABS = { "sai:gyn": "سعي النسائية", "rest:gyn": "سعي النسائية بدون المد", "rot:ent": "نهاية روتة ENT", "mid1:ent": "مد ENT", "mid1:eye": "مد العيون", "sai:eye": "سعي العيون", "course:eye": "امتحان نهاية كورس العيون", "quiz:eye": "الاختبارات اليومية للعيون", "mid1:ortho": "مد الكسور", "mid1:gyn": "مد النسائية" };
+  var SUBJ_EXAMS = { gyn: ["sai:gyn", "rest:gyn", "mid1:gyn"], ent: ["rot:ent", "mid1:ent"], eye: ["sai:eye", "course:eye", "quiz:eye", "mid1:eye"], ortho: ["mid1:ortho"] };
+  var KIND_AR = { sai: "السعي", rest: "بدون المد", rot: "نهاية الروتة", mid1: "المد", course: "نهاية الكورس", quiz: "الاختبارات اليومية" };
   function exPart(k) { return k.split(":")[0]; }
   function exSubj(k) { return k.split(":")[1]; }
   function loadExamMine() {
@@ -2213,6 +2213,7 @@
       return '<button type="button" class="exam-kind' + (k === s ? " on" : "") + '" data-kind="' + k + '"><span>' + KIND_AR[exPart(k)] + "</span><b>" + g + "</b></button>";
     }).join("");
     $("exam-kinds").className = "exam-kinds n" + kinds.length;
+    if ($("gyn-note")) $("gyn-note").hidden = exSubj(s) !== "gyn";
     if (rot && exam.sort === "grp") { exam.sort = "abc"; Array.prototype.forEach.call($("exam-sort").children, function (b) { b.classList.toggle("on", b.dataset.sort === "abc"); }); }
     $("exam-sort").querySelector('[data-sort="grp"]').hidden = rot;
     $("my-exam").innerHTML = r
@@ -2226,9 +2227,26 @@
         "</div>" : "") +
         '<div class="avg-row"><span>معدل المجموعة <b>' + fmtNum(r.group_avg) + "</b></span>" + (rot ? "" : '<span>معدل المرحلة <b>' + fmtNum(r.stage_avg) + "</b></span>") + "</div>"
       : '<p class="note center-text">ما لگينا درجتك بهالمادة.</p>';
+    if (r && s === "quiz:eye") renderEyeQuiz();
     loadExamGroup(); loadExamStage();
   }
 
+  // تفاصيل الاختبارات اليومية للعيون
+  var EYE_Q = [["ref", "Refraction"], ["uv", "Uveitis"], ["orb", "Orbit"], ["cor", "Cornea"], ["neu", "Neuro"], ["lid", "Lid + Lens"], ["tra", "Trauma"]];
+  var eyeQuiz;
+  function renderEyeQuiz() {
+    var draw = function (d) {
+      if (!d || exam.subj !== "quiz:eye") return;
+      var box = document.createElement("div"); box.className = "eyeq";
+      box.innerHTML = '<span class="grade-label">درجاتك بكل اختبار</span><div class="eyeq-grid">' + EYE_Q.map(function (q) {
+        var v = d[q[0]], has = v != null;
+        return '<div class="eyeq-c' + (has ? "" : " miss") + '"><b>' + (has ? fmtNum(v) : "—") + '</b><span dir="ltr">' + q[1] + "</span></div>";
+      }).join("") + "</div>" + (d.bon ? '<p class="note">بونص <b>+' + fmtNum(d.bon) + "</b></p>" : "") + '<p class="note">"—" يعني ما عندك درجة بهالاختبار.</p>';
+      $("my-exam").appendChild(box);
+    };
+    if (eyeQuiz !== undefined) return draw(eyeQuiz);
+    rpc("a9_eye_quiz_mine", { p_token: getToken() }).then(function (d) { eyeQuiz = d || null; draw(eyeQuiz); }).catch(function () {});
+  }
   function gradeRow(rank, person, g, mx, mine, ours) {
     return '<div class="grow exam-row' + (mine ? " mine" : ours ? " ours" : "") + '">' +
       (exam.sort === "grade" ? '<span class="rk">' + rank + "</span>" : "") + (person.id ? avatar(person) : "") +
