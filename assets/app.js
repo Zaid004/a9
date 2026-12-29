@@ -2232,7 +2232,7 @@
   }
 
   // تفاصيل الاختبارات اليومية للعيون
-  var EYE_Q = [["ref", "Refraction"], ["uv", "Uveitis"], ["orb", "Orbit"], ["cor", "Cornea"], ["neu", "Neuro"], ["lid", "Lid + Lens"], ["tra", "Trauma"]];
+  var EYE_Q = [["ref", "Refraction", 1, "علي"], ["orb", "Orbit", 2, "زينب"], ["cor", "Cornea", 3, "احمد"], ["neu", "Neuro", 4, "احمد"], ["lid", "Lid + Lens", 5, "احمد"], ["tra", "Trauma", 6, "علي"], ["uv", "Uveitis", 7, "زينب"]];
   var eyeQuiz;
   function renderEyeQuiz() {
     var draw = function (d) {
@@ -2240,7 +2240,7 @@
       var box = document.createElement("div"); box.className = "eyeq";
       box.innerHTML = '<span class="grade-label">درجاتك بكل اختبار</span><div class="eyeq-grid">' + EYE_Q.map(function (q) {
         var v = d[q[0]], has = v != null;
-        return '<div class="eyeq-c' + (has ? "" : " miss") + '"><b>' + (has ? fmtNum(v) : "—") + '</b><span dir="ltr">' + q[1] + "</span></div>";
+        return '<div class="eyeq-c' + (has ? "" : " miss") + '"><i>كوز ' + q[2] + '</i><b>' + (has ? fmtNum(v) : "—") + '</b><span dir="ltr">' + q[1] + '</span><em>د. ' + q[3] + "</em></div>";
       }).join("") + "</div>" + (d.bon ? '<p class="note">بونص <b>+' + fmtNum(d.bon) + "</b></p>" : "") + '<p class="note">"—" يعني ما عندك درجة بهالاختبار.</p>';
       $("my-exam").appendChild(box);
     };
