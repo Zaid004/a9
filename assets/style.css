@@ -1914,3 +1914,6 @@ body.pop-open { overflow: hidden; }
 .eyeq-pick button small { font-weight: 500; font-size: .7rem; color: var(--muted); }
 .eyeq-pick button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
 .eyeq-pick button.on small { color: rgba(255,255,255,.85); }
+.seat-temp { display: flex; flex-direction: column; gap: 4px; margin: 10px 0 4px; padding: 10px 12px; border-radius: 12px; background: #fff4d6; border: 1px solid #f0c75e; color: #6b4a00; font-size: .85rem; line-height: 1.6; }
+.seat-temp b { font-size: .92rem; }
+.fh-seat .fh-temp { flex-basis: 100%; font-size: .75rem; font-weight: 700; color: #ffd66b; opacity: 1; }
