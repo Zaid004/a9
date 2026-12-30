@@ -1782,7 +1782,8 @@
       var el = $("fh-seat"); if (!el) return;
       if (!r) { el.hidden = true; return; }
       el.hidden = false;
-      el.innerHTML = '<span>قاعتك</span><b>' + esc(r.hall) + '</b><span class="fh-dot">&middot;</span><span>رقم الجلوس</span><b class="fh-num">' + r.seat + "</b>";
+      el.innerHTML = '<span>قاعتك</span><b>' + esc(r.hall) + '</b><span class="fh-dot">&middot;</span><span>رقم الجلوس</span><b class="fh-num">' + r.seat + "</b>" +
+        (r.temp ? '<span class="fh-temp">تغيير ' + esc(r.note || "") + "</span>" : "");
     });
   }
   function renderSeat() {
@@ -1794,6 +1795,7 @@
         '<div class="seat-no"><span>رقم الجلوس</span><b>' + r.seat + "</b></div></div>" +
         '<div class="seat-map"><img src="' + esc(r.map) + '" alt="خريطة ' + esc(r.hall) + '" loading="lazy" />' +
         (r.x != null ? '<span class="seat-pin" style="left:' + r.x + "%;top:" + r.y + '%"></span>' : "") + "</div>" +
+        (r.temp ? '<div class="seat-temp"><b>تغيير مؤقت ' + esc(r.note || "") + '</b><span>بدل ' + esc(r.orig_hall || "") + '. الصعود للقاعة يكون من قرب قاعة ابن الهيثم. بعد هالامتحان ترجع قاعتك الأصلية.</span></div>' : "") +
         '<p class="note">مكانك معلّم بالدائرة على خريطة القاعة.</p>' +
         (r.mates && r.mates.length ? '<div class="seat-mates"><span class="grade-label">وياك بنفس القاعة من المجموعة</span><div>' +
           r.mates.map(function (m) { return '<span class="seat-mate">' + esc(m.name.split(" ").slice(0, 2).join(" ")) + " <b>" + m.seat + "</b></span>"; }).join("") + "</div></div>" : "") +
