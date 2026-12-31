@@ -1905,21 +1905,62 @@
     }).catch(function () { $("obj-admin-count").textContent = "ما گدرنا نجيب الاعتراضات."; });
   }
   function objLabel(k) { var L = objEye(); for (var i = 0; i < L.length; i++) if (L[i][0] === k) return L[i][1] + " · " + L[i][2]; return k; }
-  $("obj-pdf").addEventListener("click", function () {
-    var w = window.open("", "_blank"); if (!w) return;
+  // عرض الاعتراضات داخل المنصة، ويا مشاركة أو تنزيل ملف PDF
+  function loadScript(src) {
+    return new Promise(function (ok, bad) {
+      if (document.querySelector('script[src="' + src + '"]')) return ok();
+      var sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc);
+    });
+  }
+  function objReportHtml() {
     var eye = objRows.filter(function (x) { return x.subject === "eye"; }), or = objRows.filter(function (x) { return x.subject === "ortho"; });
     var now = new Date().toLocaleString("ar-IQ", { timeZone: "Asia/Baghdad", dateStyle: "medium", timeStyle: "short" });
-    var html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>اعتراضات العيون والكسور · A9</title><style>' +
-      'body{font-family:Tahoma,Arial,sans-serif;margin:24px;color:#111}h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:24px 0 8px}p{margin:0;color:#555;font-size:12px}' +
-      'table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #999;padding:6px 8px;text-align:right;vertical-align:top}th{background:#eee}td.n{width:28px;text-align:center}' +
-      '@page{size:A4;margin:14mm}</style></head><body>' +
-      "<h1>اعتراضات مجموعة A9 · العيون والكسور</h1><p>تاريخ التصدير: " + esc(now) + "</p>" +
+    return "<h1>اعتراضات مجموعة A9 · العيون والكسور</h1><p class=\"or-date\">تاريخ التصدير: " + esc(now) + "</p>" +
       "<h2>العيون (" + eye.length + ")</h2>" + (eye.length ? "<table><tr><th>ت</th><th>الاسم</th><th>الامتحانات</th><th>الملاحظة</th></tr>" +
         eye.map(function (x, i) { return '<tr><td class="n">' + (i + 1) + "</td><td>" + esc(x.name) + "</td><td>" + (x.items || []).map(function (k) { return esc(objLabel(k)); }).join("<br>") + "</td><td>" + esc(x.note || "") + "</td></tr>"; }).join("") + "</table>" : "<p>ماكو اعتراضات.</p>") +
       "<h2>الكسور (" + or.length + ")</h2>" + (or.length ? "<table><tr><th>ت</th><th>الاسم</th><th>التسلسل بالقائمة</th></tr>" +
-        or.map(function (x, i) { return '<tr><td class="n">' + (i + 1) + "</td><td>" + esc(x.name) + "</td><td>" + x.serial + "</td></tr>"; }).join("") + "</table>" : "<p>ماكو اعتراضات.</p>") +
-      "<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>";
-    w.document.open(); w.document.write(html); w.document.close();
+        or.map(function (x, i) { return '<tr><td class="n">' + (i + 1) + "</td><td>" + esc(x.name) + "</td><td>" + x.serial + "</td></tr>"; }).join("") + "</table>" : "<p>ماكو اعتراضات.</p>");
+  }
+  function objPdf() {
+    return Promise.all([loadScript("assets/vendor/html2canvas.min.js"), loadScript("assets/vendor/jspdf.umd.min.js")]).then(function () {
+      var page = document.querySelector("#obj-view .or-page");
+      return window.html2canvas(page, { scale: 2, backgroundColor: "#ffffff", useCORS: true, windowWidth: 900,
+        onclone: function (d) { var c = d.querySelector("#obj-view .or-page"); c.style.width = "720px"; c.style.maxWidth = "none"; c.style.boxShadow = "none"; c.style.borderRadius = "0"; } });
+    }).then(function (cv) {
+      var J = window.jspdf.jsPDF, pdf = new J({ unit: "mm", format: "a4" });
+      var W = 210, H = 297, m = 10, iw = W - 2 * m, ih = H - 2 * m;
+      var pxPerMm = cv.width / iw, sliceH = Math.floor(ih * pxPerMm), y = 0, first = true;
+      while (y < cv.height) {
+        var h = Math.min(sliceH, cv.height - y), c = document.createElement("canvas");
+        c.width = cv.width; c.height = h; c.getContext("2d").drawImage(cv, 0, y, cv.width, h, 0, 0, cv.width, h);
+        if (!first) pdf.addPage();
+        pdf.addImage(c.toDataURL("image/jpeg", 0.92), "JPEG", m, m, iw, h / pxPerMm);
+        first = false; y += h;
+      }
+      return new File([pdf.output("blob")], "A9-objections-eye-ortho.pdf", { type: "application/pdf" });
+    });
+  }
+  function closeObjView() { var v = $("obj-view"); if (v) v.remove(); document.body.classList.remove("no-scroll"); }
+  $("obj-pdf").addEventListener("click", function () {
+    closeObjView();
+    var v = document.createElement("div"); v.id = "obj-view"; v.className = "obj-view"; v.setAttribute("role", "dialog"); v.setAttribute("aria-label", "عرض الاعتراضات");
+    v.innerHTML = '<div class="ov-bar"><button type="button" class="ov-x" aria-label="سكّر">&times;</button><b>الاعتراضات</b>' +
+      '<button type="button" class="ov-share" id="ov-share">مشاركة PDF</button></div>' +
+      '<div class="ov-scroll"><div class="or-page" dir="rtl">' + objReportHtml() + '</div></div><p class="ov-msg" id="ov-msg" hidden></p>';
+    document.body.appendChild(v); document.body.classList.add("no-scroll");
+    v.querySelector(".ov-x").addEventListener("click", closeObjView);
+    $("ov-share").addEventListener("click", function () {
+      var b = this, msg = $("ov-msg"); b.disabled = true; b.textContent = "دا يتجهز...";
+      objPdf().then(function (file) {
+        b.disabled = false; b.textContent = "مشاركة PDF";
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          return navigator.share({ files: [file], title: "اعتراضات العيون والكسور" }).catch(function () {});
+        }
+        var a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+        msg.hidden = false; msg.textContent = "جهازك ما يدعم المشاركة، فنزل الملف.";
+      }).catch(function () { b.disabled = false; b.textContent = "مشاركة PDF"; msg.hidden = false; msg.textContent = "ما گدرنا نسوي الملف، جرب مرة ثانية."; });
+    });
   });
   function renderFinals() {
     renderSeat();
