@@ -62,7 +62,10 @@
       '<button type="submit" class="gf-go">تحقيق الأمنية</button><p class="gf-msg" hidden></p></form>' +
       '</div>');
     document.body.appendChild(el);
-    if (sur) { el.dataset.sid = sur.id; el.querySelector(".gf-cap").textContent = sur.caption; el.querySelector(".gf-video").src = sur.video; }
+    if (sur) {
+      el.dataset.sid = sur.id; el.querySelector(".gf-cap").textContent = sur.caption; el.querySelector(".gf-video").src = sur.video;
+      if (sur.label) { el.querySelector(".gf-txt").innerHTML = ""; el.querySelector(".gf-txt").append(sur.label, document.createElement("br")); var sm = document.createElement("small"); sm.textContent = "اضغط لفتحها"; el.querySelector(".gf-txt").appendChild(sm); el.setAttribute("aria-label", sur.label); el.querySelector(".gf-box").setAttribute("aria-label", sur.label + "، اضغط لفتحها"); }
+    }
     requestAnimationFrame(function () { el.classList.add("in"); });
     if (!sur) el.querySelector(".gf-wish").addEventListener("submit", function (e) { e.preventDefault(); wish(el); });
     el.addEventListener("click", function (e) {
