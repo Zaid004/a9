@@ -43,3 +43,5 @@
 .gf-msg { margin: 0; text-align: center; font-weight: 700; color: #14532d; }
 .gf-cap { position: relative; margin: 0; padding: 10px 18px; border-radius: 16px; background: #fff; color: #7f1013; font-weight: 800; font-size: 1.15rem; text-align: center; box-shadow: 0 8px 20px rgba(0,0,0,.25); max-width: 90vw; }
 .gf-video { position: relative; width: min(78vw, 340px); max-height: 66vh; border-radius: 18px; background: #000; box-shadow: 0 14px 30px rgba(0,0,0,.45); animation: gf-pop .7s cubic-bezier(.3,1.5,.5,1) both; }
+.gf-cap { white-space: pre-line; line-height: 1.75; font-size: .95rem; font-weight: 600; }
+.gf-cap::first-line { font-size: 1.15rem; font-weight: 800; }
