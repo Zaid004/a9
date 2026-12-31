@@ -58,7 +58,7 @@
     f.hidden = !on; f.classList.toggle("has", state.unread > 0); f.classList.toggle("up", !$("qbank").hidden);
   }
   function show(id) {
-    ["login", "home", "gyn", "admin", "me", "inbox", "chat", "log", "ent", "rot-gyn", "consult", "new", "exam", "examlist", "finals", "lectures", "qbank", "qbquiz", "xo", "xoplay", "games", "walls", "wallplay", "houses", "houseplay", "devil", "devilplay", "cards", "cardplay"].forEach(function (v) { var el = $(v); if (el) el.hidden = v !== id; });
+    ["login", "home", "gyn", "admin", "me", "inbox", "chat", "log", "ent", "rot-gyn", "consult", "new", "exam", "examlist", "finals", "lectures", "qbank", "qbquiz", "xo", "xoplay", "objection", "games", "walls", "wallplay", "houses", "houseplay", "devil", "devilplay", "cards", "cardplay"].forEach(function (v) { var el = $(v); if (el) el.hidden = v !== id; });
     syncFab();
     if (id === "qbquiz") updateQbOnline();
     window.scrollTo(0, 0);
@@ -1135,6 +1135,7 @@
     if (h === "exam") { show("exam"); openExam(); return; }
     if (h === "examlist") { show("examlist"); openSlots(); return; }
     if (h === "finals") { show("finals"); renderFinals(); return; }
+    if (h === "objection") { show("objection"); openObjection(); return; }
     if (h === "lectures") { show("lectures"); window.A9L.open(); return; }
     if (h === "qbank") { show("qbank"); openQbank(parts[1] || ""); return; }
     if (h === "qbwrong") { show("qbquiz"); openMistakes(parts[1] || ""); return; }
@@ -1802,6 +1803,99 @@
         '<a class="btn ghost seat-pdf" href="assets/halls-fifth.pdf" target="_blank" rel="noopener">ملف القاعات الكامل</a>';
     });
   }
+  // ---------- اعتراضات العيون والكسور ----------
+  function objEye() { return EYE_Q.map(function (q) { return ["q" + q[2], "كوز " + q[2], q[1] + " · د. " + q[3]]; }).concat([["course", "امتحان نهاية الكورس", "نهاية الروتة"]]); }
+  var obj = { data: null, eye: {} };
+  function loadObj() {
+    return rpc("a9_objection_mine", { p_token: getToken() }).then(function (r) { obj.data = r && r.ok ? r : null; return obj.data; }).catch(function () { return null; });
+  }
+  function renderObjMini() {
+    loadObj().then(function (r) {
+      var el = $("obj-home"); if (!el) return;
+      el.hidden = !(r && r.open);
+      if (r && r.open) {
+        var sent = [r.eye ? "العيون" : "", r.ortho ? "الكسور" : ""].filter(Boolean);
+        $("obj-mini").textContent = sent.length ? "قدّمت اعتراض " + sent.join(" و") + " · تكدر تعدّله لحد نص الليل" : "قدّم اعتراضك قبل نص الليل";
+      }
+    });
+  }
+  function objMsg(id, text, ok) { var m = $(id); m.hidden = !text; m.textContent = text || ""; m.className = "obj-msg" + (ok ? " ok" : ""); }
+  function drawObj() {
+    var r = obj.data, open = !!(r && r.open);
+    $("obj-closed").hidden = open;
+    $("obj-eye").hidden = $("obj-ortho").hidden = !open;
+    $("obj-admin").hidden = !state.me.is_admin;
+    if (state.me.is_admin) loadObjAdmin();
+    if (!open) return;
+    obj.eye = {}; ((r.eye && r.eye.items) || []).forEach(function (k) { obj.eye[k] = true; });
+    $("obj-eye-opts").innerHTML = objEye().map(function (o) {
+      return '<button type="button" class="obj-opt' + (obj.eye[o[0]] ? " on" : "") + '" data-obj="' + o[0] + '" aria-pressed="' + !!obj.eye[o[0]] + '"><b>' + esc(o[1]) + '</b><small dir="auto">' + esc(o[2]) + "</small></button>";
+    }).join("");
+    $("obj-eye-note").value = (r.eye && r.eye.note) || "";
+    $("obj-eye-del").hidden = !r.eye;
+    $("obj-eye-send").textContent = r.eye ? "تحديث اعتراض العيون" : "إرسال اعتراض العيون";
+    objMsg("obj-eye-msg", r.eye ? "اعتراضك على العيون واصل." : "", true);
+    $("obj-ortho-serial").value = (r.ortho && r.ortho.serial) || "";
+    $("obj-ortho-del").hidden = !r.ortho;
+    $("obj-ortho-send").textContent = r.ortho ? "تحديث اعتراض الكسور" : "إرسال اعتراض الكسور";
+    objMsg("obj-ortho-msg", r.ortho ? "اعتراضك على الكسور واصل، بتسلسل " + r.ortho.serial + "." : "", true);
+  }
+  function openObjection() {
+    $("obj-closed").hidden = true; $("obj-eye").hidden = $("obj-ortho").hidden = true;
+    loadObj().then(drawObj);
+  }
+  var OBJ_ERR = { closed: "انتهى وقت الاعتراضات.", bad_serial: "اكتب رقم تسلسل صحيح.", long: "الملاحظة طويلة هواية." };
+  function sendObj(subj, args, msgId, okText) {
+    loading(true);
+    rpc("a9_objection_submit", Object.assign({ p_token: getToken(), p_subject: subj }, args)).then(function (r) {
+      loading(false);
+      if (!r || !r.ok) { objMsg(msgId, OBJ_ERR[r && r.error] || "ما وصل، جرب مرة ثانية.", false); if (r && r.error === "closed") loadObj().then(drawObj); return; }
+      return loadObj().then(function () { drawObj(); objMsg(msgId, okText, true); renderObjMini(); });
+    }).catch(function () { loading(false); objMsg(msgId, "ما وصل، جرب مرة ثانية.", false); });
+  }
+  $("obj-eye-opts").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-obj]"); if (!b) return;
+    var k = b.dataset.obj; obj.eye[k] = !obj.eye[k];
+    b.classList.toggle("on", obj.eye[k]); b.setAttribute("aria-pressed", obj.eye[k]);
+    objMsg("obj-eye-msg", "", false);
+  });
+  $("obj-eye-send").addEventListener("click", function () {
+    var items = objEye().map(function (o) { return o[0]; }).filter(function (k) { return obj.eye[k]; });
+    if (!items.length) { objMsg("obj-eye-msg", "اختار امتحان واحد على الأقل.", false); return; }
+    sendObj("eye", { p_items: items, p_note: $("obj-eye-note").value }, "obj-eye-msg", "انرسل اعتراضك على العيون.");
+  });
+  $("obj-eye-del").addEventListener("click", function () { sendObj("eye", { p_items: [] }, "obj-eye-msg", "انلغى اعتراض العيون."); });
+  $("obj-ortho-send").addEventListener("click", function () {
+    var n = parseInt($("obj-ortho-serial").value, 10);
+    if (!(n >= 1 && n <= 999)) { objMsg("obj-ortho-msg", "اكتب تسلسلك بالقائمة.", false); $("obj-ortho-serial").focus(); return; }
+    sendObj("ortho", { p_serial: n }, "obj-ortho-msg", "انرسل اعتراضك على الكسور.");
+  });
+  $("obj-ortho-del").addEventListener("click", function () { sendObj("ortho", { p_serial: null }, "obj-ortho-msg", "انلغى اعتراض الكسور."); });
+  var objRows = [];
+  function loadObjAdmin() {
+    rpc("a9_objection_all", { p_token: getToken() }).then(function (rows) {
+      objRows = rows || [];
+      var e = objRows.filter(function (x) { return x.subject === "eye"; }).length, o = objRows.length - e;
+      $("obj-admin-count").textContent = "العيون: " + e + " طالب · الكسور: " + o + " طالب";
+    }).catch(function () { $("obj-admin-count").textContent = "ما گدرنا نجيب الاعتراضات."; });
+  }
+  function objLabel(k) { var L = objEye(); for (var i = 0; i < L.length; i++) if (L[i][0] === k) return L[i][1] + " · " + L[i][2]; return k; }
+  $("obj-pdf").addEventListener("click", function () {
+    var w = window.open("", "_blank"); if (!w) return;
+    var eye = objRows.filter(function (x) { return x.subject === "eye"; }), or = objRows.filter(function (x) { return x.subject === "ortho"; });
+    var now = new Date().toLocaleString("ar-IQ", { timeZone: "Asia/Baghdad", dateStyle: "medium", timeStyle: "short" });
+    var html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>اعتراضات العيون والكسور · A9</title><style>' +
+      'body{font-family:Tahoma,Arial,sans-serif;margin:24px;color:#111}h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:24px 0 8px}p{margin:0;color:#555;font-size:12px}' +
+      'table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #999;padding:6px 8px;text-align:right;vertical-align:top}th{background:#eee}td.n{width:28px;text-align:center}' +
+      '@page{size:A4;margin:14mm}</style></head><body>' +
+      "<h1>اعتراضات مجموعة A9 · العيون والكسور</h1><p>تاريخ التصدير: " + esc(now) + "</p>" +
+      "<h2>العيون (" + eye.length + ")</h2>" + (eye.length ? "<table><tr><th>ت</th><th>الاسم</th><th>الامتحانات</th><th>الملاحظة</th></tr>" +
+        eye.map(function (x, i) { return '<tr><td class="n">' + (i + 1) + "</td><td>" + esc(x.name) + "</td><td>" + (x.items || []).map(function (k) { return esc(objLabel(k)); }).join("<br>") + "</td><td>" + esc(x.note || "") + "</td></tr>"; }).join("") + "</table>" : "<p>ماكو اعتراضات.</p>") +
+      "<h2>الكسور (" + or.length + ")</h2>" + (or.length ? "<table><tr><th>ت</th><th>الاسم</th><th>التسلسل بالقائمة</th></tr>" +
+        or.map(function (x, i) { return '<tr><td class="n">' + (i + 1) + "</td><td>" + esc(x.name) + "</td><td>" + x.serial + "</td></tr>"; }).join("") + "</table>" : "<p>ماكو اعتراضات.</p>") +
+      "<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>";
+    w.document.open(); w.document.write(html); w.document.close();
+  });
   function renderFinals() {
     renderSeat();
     var ni = nextFinal();
@@ -2735,7 +2829,7 @@
   }
 
   function renderHome() {
-    renderExamMini(); renderSlotsMini(); renderFinalsMini(); renderSeatMini(); renderQbMini();
+    renderExamMini(); renderSlotsMini(); renderFinalsMini(); renderSeatMini(); renderObjMini(); renderQbMini();
     if (window.A9L) window.A9L.mini();
     refreshXoBadge();
     loadMyGrades().then(renderEntMini).catch(function () {});

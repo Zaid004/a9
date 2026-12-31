@@ -126,6 +126,12 @@
       <div class="fh-seat" id="fh-seat" hidden></div>
     </a>
 
+    <a href="#objection" class="exam-card obj-card" id="obj-home" hidden>
+      <span class="exam-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v12H9l-4 4z"/><path d="M12 7.5v4M12 13.8v.2"/></svg></span>
+      <span class="done-main"><b>اعتراضات العيون والكسور</b><span class="done-sub" id="obj-mini">قدّم اعتراضك قبل نص الليل</span></span>
+      <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </a>
+
     <a href="#lectures" class="exam-card lec-card">
       <span class="exam-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8.5l1.5 1.5 3-3M8 15l1.5 1.5 3-3M15 9h1.5M15 15.5h1.5"/></svg></span>
       <span class="done-main"><b>قائمة محاضرات النسائية</b><span class="done-sub" id="lec-mini">صحح المحاضرات اللي خلصتها قبل النهائي</span></span>
@@ -180,6 +186,37 @@
     <section class="card finals-next" id="finals-next"></section>
     <section class="card seat-card" id="finals-seat" hidden></section>
     <div id="finals-list" class="finals-list"></div>
+  </main>
+
+  <!-- اعتراضات العيون والكسور -->
+  <main id="objection" class="view page narrow" hidden>
+    <a href="#" class="back">رجوع</a>
+    <h1>الاعتراضات</h1>
+    <p class="sub" id="obj-sub">العيون والكسور</p>
+    <div id="obj-closed" class="card center-text" hidden><p class="note">انتهى وقت الاعتراضات.</p></div>
+    <section class="card obj-sec" id="obj-eye">
+      <h2 class="card-title">العيون</h2>
+      <p class="note">اختار الامتحان أو الامتحانات اللي تريد تعترض عليها.</p>
+      <div class="obj-opts" id="obj-eye-opts"></div>
+      <label class="obj-l" for="obj-eye-note">ملاحظة (اختياري)</label>
+      <textarea id="obj-eye-note" class="input obj-note" rows="3" maxlength="500" placeholder="اكتب شي تحب توضحه"></textarea>
+      <p class="obj-msg" id="obj-eye-msg" hidden></p>
+      <button type="button" class="btn" id="obj-eye-send">إرسال اعتراض العيون</button>
+      <button type="button" class="btn ghost obj-cancel" id="obj-eye-del" hidden>إلغاء اعتراض العيون</button>
+    </section>
+    <section class="card obj-sec" id="obj-ortho">
+      <h2 class="card-title">الكسور</h2>
+      <p class="note">اكتب تسلسلك بقائمة سعي الكسور.</p>
+      <input id="obj-ortho-serial" class="input obj-serial" type="number" inputmode="numeric" min="1" max="999" placeholder="التسلسل" />
+      <p class="obj-msg" id="obj-ortho-msg" hidden></p>
+      <button type="button" class="btn" id="obj-ortho-send">إرسال اعتراض الكسور</button>
+      <button type="button" class="btn ghost obj-cancel" id="obj-ortho-del" hidden>إلغاء اعتراض الكسور</button>
+    </section>
+    <section class="card obj-admin" id="obj-admin" hidden>
+      <h2 class="card-title">للممثل</h2>
+      <p class="note" id="obj-admin-count"></p>
+      <button type="button" class="btn" id="obj-pdf">تصدير الاعتراضات PDF</button>
+    </section>
   </main>
 
   <!-- قائمة محاضرات النسائية والتوليد -->
