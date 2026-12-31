@@ -1935,3 +1935,13 @@ body.pop-open { overflow: hidden; }
 .obj-msg.ok { color: #166534; background: #dcfce7; }
 .obj-cancel { margin-top: 8px !important; }
 .obj-admin { margin-top: 14px; }
+/* صور المتصلين على دائرة المحادثات */
+.fab-face { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
+.fab-face[hidden] { display: none; }
+.fab-face .ff-in { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; border: 2.5px solid #22c55e; box-sizing: border-box; animation: ff-in .45s ease-out; background: var(--primary); }
+.fab-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fab-face .ff-ini { width: 100%; height: 100%; display: grid; place-items: center; background: hsl(var(--h) 55% 45%); color: #fff; font-weight: 800; font-size: 1.05rem; }
+.fab-face .ff-n { position: absolute; bottom: -3px; right: -3px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #22c55e; color: #fff; font-size: .72rem; font-weight: 800; font-style: normal; display: grid; place-items: center; border: 2px solid var(--bg); box-sizing: border-box; }
+.msg-fab.face > svg { opacity: 0; }
+.msg-fab.face b { z-index: 1; }
+@keyframes ff-in { from { opacity: 0; transform: scale(.7) rotate(-20deg); } to { opacity: 1; transform: none; } }

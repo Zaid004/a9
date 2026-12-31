@@ -572,16 +572,41 @@
     if (!state.me.is_admin) return rpc("a9_online", { p_token: getToken() }).then(function (rows) {
       presence = {};
       (rows || []).forEach(function (r) { presence[r.id] = { online: true }; });
-      return presence;
+      updateFabFace(); return presence;
     }).catch(function () { return presence; });
     return rpc("a9_admin_presence", { p_token: getToken() }).then(function (rows) {
       presence = {};
       (rows || []).forEach(function (r) { presence[r.id] = r; });
-      return presence;
+      updateFabFace(); return presence;
     }).catch(function () { return presence; });
+  }
+  // دائرة المحادثات: إذا اكو ناس متصلين تتبدل صورتها بصورهم وحدة بعد وحدة
+  var fabFace = { ids: [], i: 0, timer: null };
+  function updateFabFace() {
+    var el = $("home-fab-face"); if (!el || !state.me) return;
+    if (!(state.members || []).length) {
+      if (!fabFace.loading && Object.keys(presence).length) { fabFace.loading = true; loadMembers().then(function () { fabFace.loading = false; updateFabFace(); }).catch(function () { fabFace.loading = false; }); }
+      return;
+    }
+    var ids = (state.members || []).filter(function (m) { return m.id !== state.me.id && presence[m.id] && presence[m.id].online; }).map(function (m) { return m.id; });
+    var same = ids.join() === fabFace.ids.join();
+    fabFace.ids = ids;
+    $("home-fab").classList.toggle("face", ids.length > 0);
+    el.hidden = !ids.length;
+    if (!ids.length) { clearInterval(fabFace.timer); fabFace.timer = null; return; }
+    if (same && fabFace.timer) return;
+    fabFace.i = 0; drawFabFace();
+    clearInterval(fabFace.timer); fabFace.timer = ids.length > 1 ? setInterval(function () { fabFace.i = (fabFace.i + 1) % fabFace.ids.length; drawFabFace(); }, 3000) : null;
+  }
+  function drawFabFace() {
+    var el = $("home-fab-face"), m = memberById(fabFace.ids[fabFace.i]); if (!el || !m) return;
+    var inner = m.avatar ? '<img src="' + esc(m.avatar) + '" alt="" />' : '<span class="ff-ini" style="--h:' + avatarHue(m.id) + '">' + esc(initials(m.name)) + "</span>";
+    el.innerHTML = '<span class="ff-in">' + inner + "</span>" + (fabFace.ids.length > 1 ? '<i class="ff-n">' + fabFace.ids.length + "</i>" : "");
+    $("home-fab").setAttribute("aria-label", "المحادثات · " + m.name.split(" ")[0] + " متصل هسه");
   }
   // نحدّث الشاشة الحالية من تتغير حالة الاتصال
   function refreshPresenceViews() {
+    updateFabFace();
     var h = (location.hash.replace("#", "") || "home").split("/")[0];
     if (document.body.classList.contains("drawer-open") && !$("drawer-members").hidden) renderMembers();
     if (h === "chat" && chat.kind === "dm" && chat.other) $("chat-subline").innerHTML = seenLine(chat.other);
