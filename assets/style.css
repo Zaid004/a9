@@ -1945,3 +1945,21 @@ body.pop-open { overflow: hidden; }
 .msg-fab.face > svg { opacity: 0; }
 .msg-fab.face b { z-index: 1; }
 @keyframes ff-in { from { opacity: 0; transform: scale(.7) rotate(-20deg); } to { opacity: 1; transform: none; } }
+/* عرض الاعتراضات */
+body.no-scroll { overflow: hidden; }
+.obj-view { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; background: rgba(15,23,42,.6); backdrop-filter: blur(4px); }
+.ov-bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; padding-top: calc(10px + env(safe-area-inset-top, 0px)); background: var(--surface); box-shadow: 0 2px 10px rgba(0,0,0,.15); }
+.ov-bar b { flex: 1; font-size: 1.05rem; }
+.ov-x { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg); font-size: 1.5rem; line-height: 1; cursor: pointer; color: var(--text); }
+.ov-share { font: inherit; font-weight: 800; padding: 9px 16px; border-radius: 12px; border: 0; background: var(--primary); color: var(--on-primary); cursor: pointer; }
+.ov-share:disabled { opacity: .7; }
+.ov-scroll { flex: 1; overflow: auto; padding: 16px 12px calc(24px + env(safe-area-inset-bottom, 0px)); }
+.or-page { max-width: 760px; margin: 0 auto; background: #fff; color: #111; border-radius: 6px; padding: 26px 22px; box-shadow: 0 10px 30px rgba(0,0,0,.25); font-family: inherit; }
+.or-page h1 { font-size: 1.2rem; margin: 0 0 4px; }
+.or-page h2 { font-size: 1rem; margin: 20px 0 8px; }
+.or-page p { margin: 0; color: #555; font-size: .85rem; }
+.or-page table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.or-page th, .or-page td { border: 1px solid #999; padding: 6px 8px; text-align: right; vertical-align: top; }
+.or-page th { background: #eee; }
+.or-page td.n { width: 28px; text-align: center; }
+.ov-msg { margin: 0; padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--surface); text-align: center; font-size: .88rem; }
