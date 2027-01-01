@@ -58,7 +58,7 @@
     f.hidden = !on; f.classList.toggle("has", state.unread > 0); f.classList.toggle("up", !$("qbank").hidden);
   }
   function show(id) {
-    ["login", "home", "gyn", "admin", "me", "inbox", "chat", "log", "ent", "rot-gyn", "consult", "new", "exam", "examlist", "finals", "lectures", "qbank", "qbquiz", "xo", "xoplay", "objection", "games", "walls", "wallplay", "houses", "houseplay", "devil", "devilplay", "cards", "cardplay"].forEach(function (v) { var el = $(v); if (el) el.hidden = v !== id; });
+    ["login", "home", "gyn", "admin", "me", "inbox", "chat", "log", "ent", "rot-gyn", "consult", "new", "exam", "examlist", "finals", "lectures", "essays", "qbank", "qbquiz", "xo", "xoplay", "objection", "games", "walls", "wallplay", "houses", "houseplay", "devil", "devilplay", "cards", "cardplay"].forEach(function (v) { var el = $(v); if (el) el.hidden = v !== id; });
     syncFab();
     if (id === "qbquiz") updateQbOnline();
     window.scrollTo(0, 0);
@@ -1162,6 +1162,7 @@
     if (h === "finals") { show("finals"); renderFinals(); return; }
     if (h === "objection") { show("objection"); openObjection(); return; }
     if (h === "lectures") { show("lectures"); window.A9L.open(); return; }
+    if (h === "essays") { show("essays"); window.A9E.open(); return; }
     if (h === "qbank") { show("qbank"); openQbank(parts[1] || ""); return; }
     if (h === "qbwrong") { show("qbquiz"); openMistakes(parts[1] || ""); return; }
     if (h === "qbsaved") { show("qbquiz"); openSaved(parts[1] || ""); return; }
@@ -2897,6 +2898,7 @@
   function renderHome() {
     renderExamMini(); renderSlotsMini(); renderFinalsMini(); renderSeatMini(); renderObjMini(); renderQbMini();
     if (window.A9L) window.A9L.mini();
+    if (window.A9E) window.A9E.mini();
     refreshXoBadge();
     loadMyGrades().then(renderEntMini).catch(function () {});
     renderGallery();
