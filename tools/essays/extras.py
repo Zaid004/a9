@@ -1,0 +1,163 @@
+# أسئلة مضافة من الملفات الصغيرة (مو موجودة بالملف الكبير). g = المجموعة، t = الموضوع
+H=lambda s:{'h':s}; L=lambda s:{'li':s}; P=lambda s:{'p':s}; T=lambda r:{'t':r}
+S_IMP='ملف مهمات الدكاترة 2024-2025'; S_OE='Orthopedic Essays Q&A'; S_HY='Exam High Yield Notes'
+EXTRAS=[
+ dict(g='intro',t='Orthopaedic Emergencies',q='What are the orthopaedic emergencies? Enumerate them.',src=[S_IMP,S_OE,S_HY],imp='د. محمود أكد عليها حيل وكال ممكن أجيبلكم: عدّد الـorthopaedic emergencies',a=[
+  P('These are emergencies because delay can lead to irreversible damage: loss of limb, paralysis, death from haemorrhage or sepsis.'),
+  L('Open fractures and dislocations: risk of contamination, infection, osteomyelitis and neurovascular compromise.'),
+  L('Acute septic arthritis and osteomyelitis: rapid cartilage destruction, especially in paediatric and elderly patients; urgent drainage and IV antibiotics.'),
+  L('Compartment syndrome: raised intracompartmental pressure causes ischaemia; fasciotomy within hours.'),
+  L('Neural compromise, especially with spinal injury: time-sensitive to prevent permanent deficit.'),
+  L('Vascular injuries (e.g. knee dislocation): limb ischaemia; revascularization within about 6 hours.'),
+  L('Hip dislocation: risk of avascular necrosis of the femoral head; reduce as soon as possible (within 6 hours).'),
+  L('Exsanguinating pelvic fractures: massive haemorrhage; immediate stabilization (pelvic binder/external fixation) and haemorrhage control.'),
+  H('Other emergencies (High Yield Notes)'),
+  L('Femoral shaft fractures with severe haemorrhage; severe crush injuries; necrotizing soft-tissue infection and gas gangrene; acute limb ischaemia; progressive neurological deficit.')]),
+ dict(g='intro',t='Orthopaedic Emergencies',q='Treatment of compound (open) fracture.',src=[S_OE],a=[
+  L('ABC resuscitation: Airway, Breathing, Circulation.'),
+  L('Local assessment: soft tissue, bone and neurovascular examination.'),
+  L('Antibiotics: broad-spectrum, IV.'),L('Anti-gas gangrene (and tetanus) prophylaxis.'),
+  L('Debridement of devitalized tissue.'),L('External fixation of the fracture.')]),
+ dict(g='intro',t='Compartment Syndrome',q='Compartment syndrome (Volkmann ischaemia): definition, diagnosis and management.',src=[S_IMP],imp='د. محمود: مهم بالنظري، اقروه',a=[
+  H('Definition'),P('Increased soft-tissue pressure within an enclosed compartment that leads to failure of capillary circulation, causing tissue ischaemia and damage. It is not a major vascular impairment: it starts as failure of capillary circulation.'),
+  L('Common after fractures of the forearm or leg, tight casts or dressings (swelling inside a closed POP), or direct or partial vascular injury. Most common sites: hands, arm, forearm.'),
+  H('Diagnosis'),P('Diagnosed on the history, examination findings and often measurement of compartment pressure. Not all signs need to be present.'),
+  L('Early signs: pain on passive stretching; pale or dusky skin; pressure above 40 mmHg inside the compartment.'),
+  L('Keep it in mind after any fracture: tenderness over the compartment and pain on passive stretch of the muscles must make you check.'),
+  H('Management'),
+  L('Remove the primary cause if possible: split or remove a tight POP, bandages or dressings.'),
+  L('Control main vessel insufficiency and measure the pressure.'),
+  L('If it persists with no relief, the closed compartment must be opened by urgent surgical fasciotomy of the tight deep fascia, to decrease pressure and break the cycle of progressive tissue death.'),
+  L('Fasciotomy is an urgent, simple procedure that can save the limb from deformity and functional loss.')]),
+ dict(g='intro',t='Fracture Principles',q='DVT after fractures: prophylaxis and treatment.',src=[S_IMP],imp='د. محمود: احفظ الـDVT، يجيبها سؤال',a=[
+  L('Prophylaxis: heparin 5000 IU s.c. twice daily (currently LMWH, once daily).'),
+  L('Calf vein DVT: heparin 5000 IU s.c. once daily for 10–14 days, then oral warfarin 5 mg once daily for 2–3 months, under supervision with PT and PTT monitoring.'),
+  L('Thigh or proximal vein DVT is more serious (higher risk of embolism): full heparin 5000 IU four times daily IV for 1–2 weeks, then warfarin 5 mg orally for 3–6 months, with PT and PTT monitoring.')]),
+ dict(g='intro',t='Fracture Principles',q='Special features of fractures in children. Classify epiphyseal (Salter–Harris) injuries.',src=[S_IMP],imp='د. محمود: الجدول مهم جداً ممكن ينسأل بيه',a=[
+  H('Special features'),
+  L('Incomplete fractures: the child is a growing tissue with more elastic bone. Torus (buckle) fracture: one side of the bone buckles. Greenstick fracture: the bone bends and cracks; the concave side stays intact, like bending a green stick.'),
+  L('Epiphyseal injuries: bone grows through the epiphyseal plate in both directions; injury to the plate can disturb growth.'),
+  H('Salter–Harris classification'),
+  T([['Type','Incidence','Prognosis','Treatment'],['I','5–7%','Good','Usually cast (not displaced)'],['II','75% (most common)','Good','May need manipulation'],['III','7–10%','Poor','May need manipulation'],['IV','9–11%','Poor','May need manipulation'],['V','1% (least common)','Worst','Follow up']])]),
+ dict(g='intro',t='Fracture Principles',q='Skin traction: indications and contraindications.',src=[S_IMP],imp='د. محمود: مهمة، وتعداد الـcontraindications',a=[
+  H('Indications'),
+  L('Temporary measure for peritrochanteric and femoral neck fractures.'),
+  L('Femoral shaft fracture in children.'),L('Undisplaced acetabular fracture.'),
+  L('After reduction of a dislocated hip.'),L('Treatment of minor flexion deformity of hip and knee.'),L('Management of lower (lumbar) backache.'),
+  H('Contraindications'),
+  L('Ulceration at the site of traction.'),L('Disturbance in local circulation.'),L('Varicose veins.'),L('Dermatitis.')]),
+ dict(g='intro',t='Fracture Principles',q='Tourniquet cuff pressure: limb occlusion pressure and recommended pressures.',src=[S_IMP],imp='د. محمود: مهمة جداً',a=[
+  L('Limb occlusion pressure (LOP): the minimum pressure required to stop arterial blood flow into the limb distal to the cuff; found by gradually increasing the cuff pressure until distal flow stops.'),
+  L('Add a safety margin to the LOP according to systolic pressure: add 40 mmHg for LOP < 130; 60 mmHg for 131–190; 80 mmHg for > 190.'),
+  L('In paediatric patients, adding 50 mmHg is recommended.')]),
+ dict(g='spinetr',t='Spinal Trauma',q='Neurogenic shock versus spinal shock.',src=[S_HY],a=[
+  L('Neurogenic shock: loss of sympathetic tone after spinal cord injury. Hypotension with relative bradycardia is a clue. Haemorrhage must still be sought and treated.'),
+  L('Spinal shock: transient loss of reflexes and motor activity below the level of the lesion.')]),
+ dict(g='spinetr',t='Spinal Trauma',q='Principles of definitive treatment of spinal injuries, and indications for urgent surgical stabilization.',src=[S_IMP,S_OE],imp='د. علي: مهم جداً ويجي هواي أسئلة منه',a=[
+  H('Objectives of treatment'),L('Preserve neurological function.'),L('Minimize a perceived threat of neurological compression (relieve cord compression).'),L('Stabilize the spine.'),L('Rehabilitate the patient.'),
+  H('Indications for urgent surgical stabilization'),
+  L('An unstable fracture with progressive neurological deficit and MRI signs of likely further neurological deterioration.'),
+  L('Controversially, an unstable fracture in a patient with multiple injuries.'),
+  H('Definitive treatment of a jack-knife fracture'),L('Reduction, relief of compression and stabilization of the spine.')]),
+ dict(g='spinetr',t='Spinal Trauma',q="Hangman's fracture: definition, mechanism and treatment.",src=[S_IMP],imp='د. علي: مهم كلش',a=[
+  L('True judicial hangman fracture: bilateral fractures of the pars interarticularis of C2 with tearing of the C2/3 disc.'),
+  L('Mechanism: extension with distraction; can happen in motor vehicle accidents (acceleration–deceleration).'),
+  L('Undisplaced: non-operative, halo immobilization for 8 weeks.'),
+  L('Displaced: reduction, then either non-operative halo or operative fixation.')]),
+ dict(g='pelvis',t='Pelvic Ring Injuries',q='Investigations of a suspected pelvic fracture. When is CT done?',src=[S_IMP,S_OE],imp='د. علي: حيل حيل أكد على الحوض',a=[
+  L('Initial investigation: X-ray. At least 5 views: AP; outlet (about 45° from below, best for the sacrum); inlet (45° from above, best for ring integrity); two obliques (obturator and iliac).'),
+  L('CT: the definitive diagnostic tool, gives a 3-dimensional view, but has radiation and takes time. Done when the patient is stable and there is suspicion of an additional fracture.'),
+  L('Urethrogram for suspected urethral or bladder injury: dye spreading in the abdomen means bladder rupture; a high-riding bladder means urethral rupture.'),
+  L('Angiography if vascular injury is suspected.'),
+  P('MCQ summary: initial tool X-ray; definitive CT; vascular injury angiography.')]),
+ dict(g='lltr',t='Femoral Neck Fractures',q='Complications of femoral neck fracture (general and local) and their treatment.',src=[S_IMP,S_OE],imp='د. فراس: Very very important slide، وهي الوحيدة اللي كال عليها مهمة بالحرف',a=[
+  H('General complications'),
+  L('DVT with or without pulmonary embolism: anticoagulants are used routinely in some centres.'),
+  L('Bed sores: local skin ischaemia and necrosis from prolonged bed rest; turn the patient every 2 hours, skin care, pneumatic bed.'),
+  L('Hypostatic pneumonia from prolonged bed rest: early mobilization and breathing exercises.'),
+  L('Chronic resistant urinary tract infection: avoid a Foley catheter for long periods (use a condom catheter).'),
+  H('Local complications'),
+  L('Avascular necrosis of the femoral head: 30% of displaced and 10% of undisplaced fractures. X-ray changes appear after months; bone scan or MRI shows it earlier. Progressive pain and loss of function. Treatment: adult, total hip replacement; young, core decompression or realignment osteotomy for a small necrotic segment.'),
+  L('Non-union: risk factors are severe displacement, poor blood supply, imperfect reduction, inadequate fixation and slow healing of intracapsular fractures. Increased pain and shortening; persistent fracture line on X-ray.'),
+  L('Non-union treatment: young with viable head, subtrochanteric osteotomy with nail fixation; faulty reduction without necrosis, remove screws, reduce and refix with bone graft; avascular head or damaged joint, total hip replacement; elderly fit, THR; unfit, raised heel and elbow crutches.'),
+  L('Osteoarthritis: treated with THR.')]),
+ dict(g='lld',t='Avascular Necrosis',q='Osteonecrosis of the femoral head: grading and treatment according to grade.',src=[S_IMP],imp='د. علي: حيل حيل مهم وكوّزهم بيه',a=[
+  H('Grading (by extent of the weight-bearing surface)'),
+  L('Grade 1: less than one quarter of the head diameter, only the middle third of the weight-bearing surface; rarely collapses.'),
+  L('Grade 2: one quarter to one half of the diameter, one third to two thirds of the weight-bearing surface; collapses in about 30%.'),
+  L('Grade 3: more than one half of the diameter, more than two thirds of the surface; collapses within 3 years in over 70%. The worst.'),
+  H('Post-traumatic osteonecrosis'),
+  L('Usually ends in collapse. Very young patients (under 40): realignment osteotomy with or without bone grafting of the necrotic segment; will probably need replacement later. Older patients: partial or total hip replacement.'),
+  H('Non-traumatic osteonecrosis'),
+  L('Early grade 1: symptomatic treatment, reassurance and observation for several years; pain killers.'),
+  L('Grade 2: before distortion of the head, conservative surgery (core decompression and bone grafting); alternatively realignment osteotomy in younger patients, or replacement in patients over 45 with increasing symptoms.'),
+  L('Grade 3: decompression unlikely to help. Young: realignment (flexion) osteotomy to move the necrotic segment away from maximal load. Older: partial or total joint replacement. The main indication for THR is pain.')]),
+ dict(g='lld',t='Avascular Necrosis',q='Why do total hip replacement instead of partial hip replacement?',src=[S_IMP],imp='د. علي: مهم للمحاضرة الجاية',a=[
+  L('Choice of total or partial depends on the activity of the patient: high activity means total.'),
+  L('Never choose partial hip replacement in young patients: THR gives a better functional result than partial.'),
+  L('Total replacement also deals with bilateral or acetabular involvement, prevents progression of the disease to the acetabulum, and gives better long-term outcomes.')]),
+ dict(g='lld',t='DDH',q='The three golden rules of splintage in DDH.',src=[S_IMP],imp='د. علي ركز على الـDDH حيل، والقاعدة الثالثة تجي بالامتحان',a=[
+  L('The hip must be properly reduced before it is splinted.'),
+  L('Extreme positions must be avoided (they can cause avascular necrosis).'),
+  L('The hips should be able to move.'),
+  H('Take-home message'),
+  L('DDH is a preventable disease: screening, risk factors, ultrasonography (gold standard in the first 6 months), X-ray after 4–6 months, diagnosis and treatment.'),
+  L('Treatment by age: 3–6 months closed reduction and Pavlik harness; 6–18 months closed reduction, open if failed; 18 months–4 years open reduction.')]),
+ dict(g='lld',t='Perthes Disease',q='Prognostic features of Perthes disease.',src=[S_HY,S_IMP],imp='د. علي: حيل حيل مهم وكوّزهم بيه',a=[
+  L('Age: the most important prognostic factor. Under 6 years the outcome is almost always excellent; the older the child, the worse the prognosis.'),
+  L('Sex: girls have a poorer prognosis than boys.'),
+  L('Degree of femoral head involvement: the greater the involvement, the worse the outcome.'),
+  L('Head-at-risk radiographic signs: progressive uncovering of the epiphysis; calcification of the cartilage lateral to the ossific nucleus; a radiolucent area at the lateral edge of the bony epiphysis (Gage sign); severe metaphyseal resorption.'),
+  P('If there are symmetrical changes bilaterally, it is not Perthes: think of a systemic cause. Total hip replacement is not a treatment of Perthes in a child.')]),
+ dict(g='spine',t='Scoliosis',q='Scoliosis: types (causes), idiopathic groups, bracing and predictors of progression.',src=[S_IMP],imp='د. فراس: أنواع الـscoliosis جابها لطلاب العام بالفاينل',a=[
+  H('Types (causes)'),
+  L('Idiopathic: no obvious cause (more in females).'),L('Congenital or osteopathic: due to bone anomalies.'),L('Neuropathic.'),L('Myopathic: associated with muscular dystrophy.'),L('Degenerative (de novo) scoliosis.'),L('Miscellaneous: connective tissue disorders.'),
+  H('Idiopathic scoliosis (80% of all cases)'),
+  L('Infantile: 3 years or under, boys, mostly left thoracic; 90% resolve spontaneously; progressive curves (rib–vertebra angle difference over 20°) are treated by serial EDF casts, then surgery if needed.'),
+  L('Juvenile: 4–9 years; worse prognosis; a brace may hold the curve until fusion is indicated.'),
+  L('Adolescent (AIS): 10 years or over; the commonest (90%); mostly girls; primary thoracic curves convex to the right.'),
+  H('Bracing'),L('For curves between 20° and 30°; worn 23 hours out of 24. Braces do not improve the curve but may stop its progression. Milwaukee brace: thoracic; Boston brace: lumbar or thoracolumbar.'),
+  H('Predictors of progression'),L('Very young age; marked curvature; incomplete Risser sign at presentation and girls who have not started menstruating.'),
+  H('Clinical features'),L('Deformity is the usual presenting symptom: skew back, rib hump, asymmetrical hip. Pain is rare in children and should raise suspicion of a neural tumour (MRI). Look for sacral dimples or hair tufts.')]),
+ dict(g='spine',t='Disc Prolapse & Stenosis',q='Clinical features of acute lumbar disc prolapse.',src=[S_IMP],imp='د. فراس: الـclinical features إمسكيوات مضمونة، اضبطوها',a=[
+  L('Usually an adult aged 20–45, typically while lifting heavy weight.'),
+  L('Severe low back pain and inability to straighten up (crack in the annulus pressing on the posterior longitudinal ligament).'),
+  L('A day or two later, pain in the buttock and lower limb (sciatica).'),
+  L('Backache and sciatica are made worse by coughing or straining.'),
+  L('Paraesthesia or numbness in the lower limb according to the affected nerve root; weakness and depressed reflexes in the muscles supplied by that root.'),
+  P('A calm patient who cannot lift the toe up (foot drop) is an emergency.')]),
+ dict(g='spine',t='Disc Prolapse & Stenosis',q='Vascular versus neurogenic claudication.',src=[S_IMP],imp='د. فراس أكد على الـstenosis',a=[
+  T([['Activity','Vascular claudication','Neurogenic claudication'],['Walking','Distal to proximal calf pain','Proximal to distal thigh pain'],['Uphill walking','Symptoms develop sooner','Symptoms develop later'],['Rest','Relief with standing','Relief with sitting or bending'],['Bicycling','Symptoms develop','No symptoms'],['Lying flat','Relief','May increase symptoms'],['Pulse','Sometimes absent','Usually present'],['Weakness','Not present','Present']])]),
+ dict(g='foot',t='Hallux Valgus',q='Treatment of hallux valgus.',src=[S_OE],a=[
+  H('Adolescent congenital deformity'),L('Always requires surgical correction of the varus first metatarsal by osteotomy to restore a straight big toe.'),
+  H('Adults'),
+  L('Mild and mobile deformity (under 40): special footwear, wide and soft anteriorly, with padding for the bunion, hammer toe and metatarsal heads.'),
+  L('If footwear is insufficient: soft tissue procedure; laterally release adductor hallucis and lateral capsulotomy; medially excise the bunion/exostosis and tighten the capsule. Post-operatively a pad between the first and second toes.'),
+  L('Over 40 or failed treatment: add first metatarsal osteotomy (basal, Mitchell or Wilson osteotomy).'),
+  L("Elderly or osteoarthritic joint: excisional arthroplasty of the proximal part of the proximal phalanx (Keller's operation).")]),
+ dict(g='knee',t='Knee Swelling & Loose Bodies',q='Causes and management of swelling of the knee joint.',src=[S_IMP,S_OE],imp='من الأسئلة المهمة بملزمة الركبة',a=[
+  L('Haemarthrosis: haemophilic arthropathy; post-traumatic (more common): intra-articular fracture, rupture of ACL or capsule, damage of the synovial membrane.'),
+  L('Acute septic arthritis (pus): repeated aspiration with a wide-bore needle, or cannula and trocar with saline irrigation, under antibiotic cover; open arthrotomy and drainage if this fails.'),
+  L('Acute post-traumatic synovitis: fluid collects a few hours or a day after injury, with quadriceps wasting and painful limitation; may need aspiration and rest in POP.'),
+  L('Acute non-traumatic synovitis: crystal deposition (gout or pseudogout); aspiration and biochemical study.'),
+  L("Chronic swelling: tuberculosis, rheumatoid arthritis, osteoarthritis, pigmented villonodular synovitis, Charcot's (neuropathic) joint.")]),
+ dict(g='knee',t='Knee Swelling & Loose Bodies',q='Causes of loose bodies inside the knee joint.',src=[S_IMP,S_OE],imp='من الأسئلة المهمة بملزمة الركبة',a=[
+  L('Post-traumatic osteochondral fracture (most common).'),L('Fractured osteophytes in osteoarthritis of the knee.'),L('Osteochondritis dissecans.'),L('Synovial chondromatosis.'),L("Charcot's (neuropathic) joint.")]),
+ dict(g='knee',t='Patella & Anterior Knee Pain',q='Causes (differential diagnosis) of anterior knee pain.',src=[S_IMP],imp='من الأسئلة المهمة بملزمة الركبة',a=[
+  L('Overuse in athletes.'),L('Patellofemoral instability.'),L('Patellar cyst or tumour.'),L('Prepatellar bursitis.'),L('Osteochondritis dissecans.'),L('Torn meniscus.'),L('Patellofemoral overload syndrome (patellar pain syndrome, chondromalacia patellae).')]),
+ dict(g='knee',t='Patella & Anterior Knee Pain',q='Factors of patellofemoral stability.',src=[S_IMP],imp='من الأسئلة المهمة بملزمة الركبة',a=[
+  P('The knee is normally in 5–7° of valgus, so the quadriceps pull may sublux or dislocate the patella laterally. This does not occur because of:'),
+  L('A large and high lateral femoral condyle.'),L('A tight extensor retinaculum that prevents displacement.'),
+  L('Direct medial pull on the patella by the lower horizontal fibres of vastus medialis, which attach directly to the patella.')]),
+ dict(g='knee',t='Meniscus & Ligaments',q='Pathology and management of meniscal tear in young adults and athletes.',src=[S_IMP],imp='من الأسئلة المهمة بملزمة الركبة',a=[
+  H('Mechanism'),L('Flexion + twist + load: the medial meniscus is ground between femur and tibia when the flexed, loaded knee is twisted. Most common in young adults and athletes, especially footballers.'),
+  H('Treatment'),L('Arthroscopy proves the diagnosis and shows the site and type of tear.'),
+  L('Conservative treatment only for peripheral tears, where the vascular meniscus may heal if the knee is rested 3–4 weeks in POP, or the meniscus is sutured.'),
+  L('Otherwise operative treatment by arthroscopy: excise the torn part only and leave the intact part, to avoid later degenerative change.')]),
+ dict(g='knee',t='Genu Varum & Valgum',q='Genu recurvatum: definition and causes.',src=[S_HY],a=[
+  P('Abnormal hyperextension of the knee.'),
+  L('Congenital: abnormal intrauterine posture; usually mild and may resolve; sometimes with congenital knee dislocation.'),
+  L('Ligament laxity (the common cause): generalized, or after injury, infection, overtraction or muscle weakness (e.g. polio).'),
+  L('Fixed equinus deformity of the foot: the knee hyperextends to let the foot lie flat.'),
+  L('Growth plate injury.'),L('Malunited fractures.')]),
+]

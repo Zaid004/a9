@@ -138,6 +138,12 @@
       <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
     </a>
 
+    <a href="#essays" class="exam-card es-card">
+      <span class="exam-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 11h7M9 14.5h7M9 18h4"/></svg></span>
+      <span class="done-main"><b>إيسيات الكسور</b><span class="done-sub" id="es-mini">أسئلة وأجوبة مرتبة حسب المواضيع، ويا مهمات الدكاترة</span></span>
+      <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </a>
+
     <a href="#qbank" class="exam-card qb-card">
       <span class="exam-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M10 8.2a2 2 0 1 1 2.6 1.9c-.6.2-.6.6-.6 1.2M12 13.6v.1"/></svg></span>
       <span class="done-main"><b>بنك الأسئلة</b><span class="done-sub" id="qb-mini">اختبر نفسك بأسئلة كل محاضرة</span></span>
@@ -236,6 +242,24 @@
       <p class="sub" id="lec-asub"></p>
       <div id="lec-alist"></div>
     </section>
+  </main>
+
+  <main id="essays" class="view page narrow" hidden>
+    <a href="#" class="back">رجوع</a>
+    <h1>إيسيات الكسور</h1>
+    <p class="sub" id="es-sub"></p>
+    <div class="bar es-bar-w"><i id="es-bar"></i></div>
+    <input type="search" id="es-search" class="es-search" placeholder="دوّر على سؤال، مثلاً Perthes أو pelvic" dir="auto" autocomplete="off" />
+    <div class="es-chips" id="es-filters">
+      <button type="button" data-f="all">الكل <span></span></button>
+      <button type="button" data-f="imp">مهمات الدكاترة <span></span></button>
+      <button type="button" data-f="past">أسئلة سنين <span></span></button>
+      <button type="button" data-f="unread">ما قريتها <span></span></button>
+    </div>
+    <div class="es-chips es-groups" id="es-groups"></div>
+    <p class="es-count" id="es-count"></p>
+    <div id="es-list"></div>
+    <p class="note">الأجوبة من ملفات الإيسيات اللي انرفعت بالكروب، و"مهم" تعني الدكتور أكد عليها حسب ملف مهمات الدكاترة 2024-2025. علامة "قريتها" تنحفظ على هذا الجهاز بس.</p>
   </main>
 
   <main id="qbank" class="view page narrow" hidden>
@@ -811,6 +835,7 @@
   <script src="assets/config.js?v=__V__"></script>
   <script src="assets/gyn.js?v=__V__"></script>
   <script src="assets/lectures.js?v=__V__"></script>
+  <script src="assets/essays.js?v=__V__"></script>
   <script src="assets/gamechat.js?v=__V__"></script>
   <script src="assets/walls.js?v=__V__"></script>
   <script src="assets/houses.js?v=__V__"></script>
