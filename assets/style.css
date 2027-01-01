@@ -1963,3 +1963,6 @@ body.no-scroll { overflow: hidden; }
 .or-page th { background: #eee; }
 .or-page td.n { width: 28px; text-align: center; }
 .ov-msg { margin: 0; padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--surface); text-align: center; font-size: .88rem; }
+/* قائمة الكسور: تبويبين، وأرقام مثل 24–25 */
+#lec-tabs { grid-template-columns: 1fr 1fr; }
+.lec-n.wide { flex-basis: 3.2em; font-size: .85rem; }
