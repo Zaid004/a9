@@ -1699,10 +1699,11 @@
   }
 
   // ---------- midterm results ----------
-  var EXAMS = ["sai", "rest", "rot", "mid1", "course", "quiz"];
-  var GRADE_TABS = { "sai:gyn": "سعي النسائية", "rest:gyn": "سعي النسائية بدون المد", "rot:ent": "نهاية روتة ENT", "mid1:ent": "مد ENT", "mid1:eye": "مد العيون", "sai:eye": "سعي العيون", "course:eye": "امتحان نهاية كورس العيون", "quiz:eye": "الاختبارات اليومية للعيون", "sai:ortho": "سعي الكسور", "mid1:ortho": "مد الكسور", "mid1:gyn": "مد النسائية" };
-  var SUBJ_EXAMS = { gyn: ["sai:gyn", "rest:gyn", "mid1:gyn"], ent: ["rot:ent", "mid1:ent"], eye: ["sai:eye", "course:eye", "quiz:eye", "mid1:eye"], ortho: ["sai:ortho", "mid1:ortho"] };
-  var KIND_AR = { sai: "السعي", rest: "بدون المد", rot: "نهاية الروتة", mid1: "المد", course: "نهاية الكورس", quiz: "الاختبارات اليومية" };
+  var EXAMS = ["sai", "rest", "rot", "mid1", "course", "quiz", "prac"];
+  var GRADE_TABS = { "sai:gyn": "سعي النسائية", "rest:gyn": "سعي النسائية بدون المد", "sai:ent": "سعي ENT", "quiz:ent": "كوزات ENT", "prac:ent": "عملي ENT", "rot:ent": "نهاية روتة ENT", "mid1:ent": "مد ENT", "mid1:eye": "مد العيون", "sai:eye": "سعي العيون", "course:eye": "امتحان نهاية كورس العيون", "quiz:eye": "الاختبارات اليومية للعيون", "sai:ortho": "سعي الكسور", "mid1:ortho": "مد الكسور", "mid1:gyn": "مد النسائية" };
+  var SUBJ_EXAMS = { gyn: ["sai:gyn", "rest:gyn", "mid1:gyn"], ent: ["sai:ent", "quiz:ent", "prac:ent", "mid1:ent", "rot:ent"], eye: ["sai:eye", "course:eye", "quiz:eye", "mid1:eye"], ortho: ["sai:ortho", "mid1:ortho"] };
+  var KIND_AR = { sai: "السعي", rest: "بدون المد", rot: "نهاية الروتة", mid1: "المد", course: "نهاية الكورس", quiz: "الاختبارات اليومية", prac: "العملي" };
+  var KIND_KEY = { "quiz:ent": "الكوزات" };
   function exPart(k) { return k.split(":")[0]; }
   function exSubj(k) { return k.split(":")[1]; }
   function loadExamMine() {
@@ -2350,7 +2351,7 @@
       exam.mine = rows || [];
       if (!exam.mine.length) return;
       var mid = exam.mine.filter(function (x) { return exPart(x.key) === "mid1"; }).length;
-      $("exam-mini").innerHTML = ["sai:gyn", "rot:ent"].map(function (k) {
+      $("exam-mini").innerHTML = ["sai:gyn", "sai:ent"].map(function (k) {
         var r = exam.mine.filter(function (x) { return x.key === k; })[0];
         return r ? GRADE_TABS[k] + ' <bdi dir="ltr">' + (r.grade == null && r.status ? esc(r.status) : fmtNum(r.grade) + "/" + fmtNum(r.max_grade)) + "</bdi>" : "";
       }).filter(Boolean).concat(mid ? ["المد بـ" + mid + " مواد"] : []).join(" &middot; ");
@@ -2373,7 +2374,7 @@
     $("exam-kinds").innerHTML = kinds.map(function (k) {
       var m = (exam.mine || []).filter(function (x) { return x.key === k; })[0];
       var g = m ? (m.grade == null && m.status ? esc(m.status) : '<bdi dir="ltr">' + fmtNum(m.grade) + " / " + fmtNum(m.max_grade) + "</bdi>") : "—";
-      return '<button type="button" class="exam-kind' + (k === s ? " on" : "") + '" data-kind="' + k + '"><span>' + KIND_AR[exPart(k)] + "</span><b>" + g + "</b></button>";
+      return '<button type="button" class="exam-kind' + (k === s ? " on" : "") + '" data-kind="' + k + '"><span>' + (KIND_KEY[k] || KIND_AR[exPart(k)]) + "</span><b>" + g + "</b></button>";
     }).join("");
     $("exam-kinds").className = "exam-kinds n" + kinds.length;
     if ($("gyn-note")) $("gyn-note").hidden = exSubj(s) !== "gyn";

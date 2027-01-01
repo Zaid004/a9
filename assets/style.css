@@ -2010,3 +2010,8 @@ body.no-scroll { overflow: hidden; }
 .es-mark { width: 100%; }
 .es-q.read .es-mark { background: var(--bg); color: var(--text); }
 .es-empty { text-align: center; color: var(--muted); padding: 30px 0; }
+/* خمس تبويبات (ENT: السعي، الكوزات، العملي، المد، نهاية الروتة) */
+.exam-kinds.n5 { grid-template-columns: repeat(6, 1fr); }
+.exam-kinds.n5 .exam-kind { grid-column: span 2; }
+.exam-kinds.n5 .exam-kind:nth-child(n+4) { grid-column: span 3; }
+.exam-kinds.n5 .exam-kind b { font-size: .95rem; }
